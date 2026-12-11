@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RBB Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: an operating sheet, calm and exact; plain English first, Limineer terms in brackets.
+   IDEA: the stage board on the wall of a venture room, plus the decision ledger beside it.
+   PICTURE: the five-stage board with every venture placed on it, under the four measures.
+   COLOUR and TYPE: agreed RBB scheme only. Teal = how it runs, amber = where it is decided, ink = rules that hold. DM Sans + Inter.
+   LAYOUT: sticky bar and tab rail; one view at a time; content to 1240px. */
+:root{color-scheme:light;
+ --paper:#F5F2EB;--card:#FFFFFF;--ink:#17191C;--body:#3F3D39;--grey:#5B5852;--chev:#9A958A;--border:#DDD7CB;--div:#ECE7DC;--chip:#EFEBE2;
+ --teal:#0E5A57;--teal-d:#0A403E;--teal-2:#1E6E6A;--teal-ln:#2D7C77;--teal-m:#8FBDB7;--teal-mt:#B9D6D2;--teal-l2:#C6DEDA;--teal-t:#E3EEEC;
+ --amber:#9A5A0E;--amber-d:#7A4608;--amber-ln:#E3CFAF;--amber-t:#F6EAD8;--amber-ink:#F2B66B;--amber-pan:#2A2219;
+ --ink-ln:#3A3D42;--ink-mt:#C9C6BF;
+ --disp:"DM Sans",system-ui,sans-serif;--txt:"Inter",system-ui,sans-serif;--sh:0 1px 2px rgba(23,25,28,.05),0 6px 18px rgba(23,25,28,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--body);font:15px/1.55 var(--txt);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--disp);color:var(--ink);margin:0;line-height:1.15;text-wrap:balance}
+a{color:var(--teal)}a:hover{color:var(--teal-d)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(2.5vw,16px)}
+[hidden]{display:none!important}
+html{scroll-padding-top:120px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--div)}
+.bar .wrap{display:flex;align-items:center;gap:16px;height:58px}
+.mark{font:700 19px var(--disp);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.mark span{font:500 13px var(--disp);letter-spacing:0;color:var(--grey);margin-left:8px}
+.status{display:flex;align-items:center;gap:7px;font:600 12px var(--disp);color:var(--grey);white-space:nowrap;margin-left:auto}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--chev)}.status i.on{background:var(--teal)}
+.src{font:600 12.5px var(--disp);color:var(--teal);text-decoration:none;border:1px solid var(--teal-l2);background:var(--teal-t);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.src:hover{background:var(--teal-l2)}
+.rail{position:sticky;top:58px;z-index:29;background:var(--paper);border-bottom:1px solid var(--div)}
+.rail .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+.rail .wrap::-webkit-scrollbar{display:none}
+.tab{flex:none;font:600 13.5px var(--disp);padding:8px 13px;min-height:38px;border-radius:8px;border:0;background:none;color:var(--grey);cursor:pointer;display:flex;gap:7px;align-items:center}
+.tab:hover{background:var(--chip)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.badge{font:700 10.5px var(--disp);min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:var(--amber);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.dm{position:relative;flex:none}.dm>summary{list-style:none;cursor:pointer}.dm>summary::-webkit-details-marker{display:none}
+.dm-p{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 32px));background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh);padding:12px 14px;display:grid;gap:8px;z-index:40}
+.dm-n{margin:0;font-size:12.5px;color:var(--grey)}.dm-l{font:600 12.5px var(--disp);color:var(--ink)}
+.dm-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dm-r input{flex:1 1 140px;min-height:34px;padding:5px 9px;border:1px solid var(--border);border-radius:8px;font-size:14px}
+@media(max-width:600px){.mark span,.status .t{display:none}.src:not(.dm>summary){display:none}}
+</style>
+<div class="bar"><div class="wrap">
+ <div class="mark">LIMINEER<span>× Rousselot · Business Building</span></div>
+ <div class="status"><i id="dot"></i><span class="t" id="stxt">Connecting</span></div>
+ <a class="src" href="https://rsltq48arearesearchdashstaging.vercel.app/#overview" target="_blank" rel="noopener">Research: Eight Scans ↗</a>
+ <details class="dm" id="dataMenu"><summary class="src" aria-label="Data">Data</summary><div class="dm-p">
+  <p class="dm-n">Changes save in this browser only. Export to share them or move them to another device.</p>
+  <label class="dm-l" for="dmName">Your name, for scoring</label>
+  <div class="dm-r"><input id="dmName" placeholder="e.g. Chelcie" maxlength="40"><button class="btn sm" type="button" id="dmNameSave">Save</button></div>
+  <div class="dm-r"><button class="btn sm" type="button" id="dmExport">Export data (.json)</button><label class="btn sm" for="dmImport" style="display:inline-flex;align-items:center">Import data</label><input type="file" id="dmImport" accept="application/json,.json" hidden></div>
+  <div class="dm-r"><button class="btn sm" type="button" id="dmReset">Reset to the 11 Dec snapshot</button></div>
+  <p class="dm-n" id="dmState"></p>
+ </div></details>
+</div></div>
+<nav class="rail" aria-label="Views"><div class="wrap" id="rail" role="tablist"></div></nav>
+
+<style>
+main{padding-block:26px 90px}
+.view>header{margin-bottom:22px}
+.eyebrow{font:600 12.5px var(--disp);color:var(--teal)}
+.eyebrow.amb{color:var(--amber)}
+.h1{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.02em;margin-top:6px;max-width:30ch}
+.lede{font-size:16.5px;color:var(--body);max-width:72ch;margin:10px 0 0}
+.sec{margin-top:40px}
+.sec>h2{font-size:22px;margin-bottom:6px}
+.sec>.sub{color:var(--grey);margin:0 0 14px;max-width:76ch;font-size:14.5px}
+.note{font-size:13px;color:var(--grey)}
+.br{color:var(--grey);font-weight:500}
+.loading{padding:60px 0;max-width:62ch}.loading h2{font-size:22px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 11.5px var(--disp);padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--grey);background:var(--card);white-space:nowrap}
+.pill.t{background:var(--teal-t);border-color:var(--teal-l2);color:var(--teal-d)}
+.pill.tf{background:var(--teal);border-color:var(--teal);color:#fff}
+.pill.a{background:var(--amber-t);border-color:var(--amber-ln);color:var(--amber-d)}
+.pill.af{background:var(--amber);border-color:var(--amber);color:#fff}
+.pill.k{background:var(--ink);border-color:var(--ink);color:var(--amber-ink)}
+.pill.d{border-style:dashed;color:var(--grey)}
+.btn{font:600 13.5px var(--disp);min-height:40px;padding:8px 15px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--chip)}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-2)}
+.btn.am{background:var(--amber);border-color:var(--amber);color:#fff}.btn.am:hover{background:var(--amber-d)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px}
+.btn[disabled]{opacity:.5;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{font:600 13px var(--disp);min-height:38px;padding:6px 13px;border:0;background:none;color:var(--grey);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.empty{border:1px dashed var(--chev);border-radius:12px;padding:18px 20px;color:var(--grey);font-size:14px;background:transparent}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;font:600 13px var(--disp);padding:10px 16px;border-radius:10px;box-shadow:var(--sh);z-index:80}
+.scroll{overflow-x:auto}
+</style>
+<main class="wrap">
+ <div id="views"><div class="loading" id="loading"><h2>Loading the portfolio</h2><p>Ventures, testable claims, decisions and market signals load in a moment.</p></div></div>
+</main>
+
+<style>
+/* overview */
+.ov-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.meas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.meas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.meas{grid-template-columns:1fr}}
+.m{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--teal);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.m .l{font:600 13px var(--disp);color:var(--ink)}
+.m .l small{display:block;font:500 12px var(--txt);color:var(--grey)}
+.m b{font:700 clamp(30px,3.2vw,40px)/1 var(--disp);color:var(--teal);font-variant-numeric:tabular-nums;margin-top:6px}
+.m .tg{font-size:12.5px;color:var(--grey)}.m .tg em{font-style:normal;font-weight:600;color:var(--body)}
+.m .x{font-size:12.5px;color:var(--body);margin-top:2px}
+.norev{margin-top:10px;font-size:13px;color:var(--grey)}
+/* stage board */
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:6px}
+@media(max-width:980px){.board{grid-template-columns:repeat(5,minmax(200px,1fr));overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.board>.col{scroll-snap-align:start}}
+.col{background:var(--teal-t);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.col h3{font-size:14px;color:var(--teal-d);display:flex;align-items:baseline;gap:6px}
+.col h3 .n{font:700 11px var(--disp);color:var(--teal-d);background:var(--card);border-radius:9px;padding:1px 7px;margin-left:auto}
+.col .q{font-size:12px;color:var(--teal-d);margin:-4px 0 2px;line-height:1.35}
+.vc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--card);border:1px solid var(--teal-l2);border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--ink);width:100%}
+.vc:hover{border-color:var(--teal);box-shadow:var(--sh)}
+.vc b{font:600 13.5px/1.3 var(--disp)}
+.vc .c{font:700 11px var(--disp);color:var(--teal)}
+.vc .s{font-size:11.5px;color:var(--grey)}
+.vc.prop{border-style:dashed}
+.off{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--ink-mt);font-size:13px}
+.off .lab{font:600 12.5px var(--disp);color:#fff;margin-right:4px}
+.off button{font:600 12px var(--disp);border:1px solid var(--ink-ln);background:transparent;color:var(--ink-mt);border-radius:999px;padding:4px 10px;cursor:pointer}
+.off button.kill{color:var(--amber-ink)}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.next{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.next li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--div);font-size:14px}
+.next li:first-child{border-top:0}
+.next .d{font:700 13px var(--disp);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.next .d small{display:block;font:500 11.5px var(--txt);color:var(--grey)}
+.next .w b{color:var(--ink);font-weight:600}
+.next li.amb .d{color:var(--amber)}
+.next li.att .d{color:var(--amber-d)}
+.lens3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+@media(max-width:480px){.lens3{grid-template-columns:1fr}}
+.lens3 button{text-align:left;background:var(--teal-t);border:1px solid var(--teal-l2);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--teal-d)}
+.lens3 button b{display:block;font:700 24px var(--disp);font-variant-numeric:tabular-nums}
+.lens3 button span{font-size:12px;line-height:1.3;display:block}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{padding:9px 0;border-top:1px solid var(--div);font-size:13.5px;line-height:1.4}
+.mini li:first-child{border-top:0}
+.mini .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:3px}
+</style>
+
+<style>
+/* ventures */
+.vbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
+.vlist{display:grid;gap:12px}
+.ven{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--teal);border-radius:12px;scroll-margin-top:130px}
+.ven.prop{border-left-color:var(--teal-m)}
+.ven.off{border-left-color:var(--chev)}
+.ven>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.ven>summary::-webkit-details-marker{display:none}
+.ven .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ven .code{font:700 12px var(--disp);color:var(--teal)}
+.ven h3{font-size:18px}
+.ven .what{font-size:14px;margin:4px 0 0;color:var(--body);grid-column:1/-1}
+.ven .tw{font:700 16px var(--disp);color:var(--chev);transition:transform .2s;padding-top:2px}
+.ven[open] .tw{transform:rotate(90deg)}
+.vb{padding:0 16px 18px;display:grid;gap:16px}
+.bc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:12px 14px;border-radius:10px;background:var(--paper)}
+@media(max-width:700px){.bc{grid-template-columns:1fr}}
+.bc .lab,.vb h4{font:600 12.5px var(--disp);color:var(--teal);margin:0 0 4px}
+.bc .crx .lab{color:var(--amber)}
+.bc p{margin:0;font-size:14px}
+.bc .bel p{font-style:italic}
+.vb .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+@media(max-width:860px){.vb .cols{grid-template-columns:1fr}}
+.vb .cols p{margin:0;font-size:13.5px}
+.cert{font:600 11px var(--disp);color:var(--grey);margin-left:4px}
+/* claims table */
+table.cl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cl th{text-align:left;font:600 12px var(--disp);color:var(--grey);background:var(--chip);padding:7px 9px;border-bottom:1px solid var(--border)}
+table.cl td{padding:9px;border-bottom:1px solid var(--div);vertical-align:top}
+table.cl td.wk{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--grey);font-size:12.5px}
+table.cl .stop{color:var(--grey);font-size:13px}
+table.cl .gate{font:600 10.5px var(--disp);color:var(--amber-d);background:var(--amber-t);border:1px solid var(--amber-ln);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+table.cl select{font:600 12.5px var(--disp);min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--ink)}
+.st{font:600 11.5px var(--disp);padding:3px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+.st-untested{border:1px dashed var(--chev);color:var(--grey)}
+.st-testing{background:var(--teal-t);color:var(--teal-d);border:1px solid var(--teal-l2)}
+.st-held{background:var(--teal);color:#fff}
+.st-broke{background:var(--ink);color:var(--amber-ink)}
+@media(max-width:700px){table.cl thead{display:none}table.cl tr{display:grid;padding:8px 0;border-bottom:1px solid var(--div)}table.cl td{border:0;padding:3px 0}table.cl td.wk::before{content:'Weeks ';}}
+/* ladder */
+.lad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+@media(max-width:700px){.lad{grid-template-columns:1fr}}
+.rung{border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.3;color:var(--grey);background:var(--card)}
+.rung b{display:block;font:700 11px var(--disp);color:var(--chev);margin-bottom:2px}
+.rung.done{background:var(--teal-t);border-color:var(--teal-l2);color:var(--teal-d)}
+.rung.done b{color:var(--teal)}
+.rung.now{background:var(--teal);border-color:var(--teal);color:#fff}
+.rung.now b{color:var(--teal-mt)}
+.rung.case{border-style:dashed}
+.lad-n{font-size:13px;color:var(--grey);margin-top:6px}
+.lad-n b{color:var(--amber-d);font-weight:600}
+.vacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vlog{list-style:none;margin:0;padding:0;font-size:13px}
+.vlog li{padding:6px 0;border-top:1px solid var(--div)}
+.vlog li:first-child{border-top:0}
+</style>
+
+<style>
+/* market watch */
+.mw-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.feed{display:grid;gap:12px}
+.sig{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.sig.new{border-left:5px solid var(--teal)}
+.sig .top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sig .when{margin-left:auto;font:600 12px var(--disp);color:var(--grey);white-space:nowrap}
+.sig h3{font-size:16.5px;line-height:1.3}
+.sig .body{font-size:14px;max-width:80ch}.sig .body p{margin:0 0 8px}
+.sig .srcs{font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.sig .srcs a{overflow-wrap:anywhere}
+.sig .so{font-size:13.5px;background:var(--teal-t);border-radius:8px;padding:8px 10px;color:var(--teal-d)}
+.sig .so b{font-weight:600}
+.sig textarea{width:100%;min-height:56px;resize:vertical;padding:9px 11px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink)}
+.sig .notes{font-size:13px;border-left:3px solid var(--amber);padding:4px 10px;background:var(--amber-t);border-radius:0 8px 8px 0;color:var(--amber-d)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.watch{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.wa h3{font-size:15.5px;margin-bottom:6px}
+.wa ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wa li{font-size:13.5px;line-height:1.4;border-top:1px solid var(--div);padding-top:8px}
+.wa li:first-child{border-top:0;padding-top:0}
+.wa li b{color:var(--ink);font-weight:600}
+.wa .tr{display:block;font-size:12.5px;color:var(--amber-d);margin-top:2px}
+</style>
+
+<style>
+/* decision log */
+.ledger{background:var(--ink);color:var(--ink-mt);border-radius:14px;padding:6px 16px 12px}
+.ledger table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ledger th{text-align:left;font:600 12px var(--disp);color:var(--ink-mt);padding:10px 8px;border-bottom:1px solid var(--ink-ln)}
+.ledger td{padding:10px 8px;border-bottom:1px solid var(--ink-ln);vertical-align:top;color:#fff}
+.ledger td.d{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-mt)}
+.ledger td.why{color:var(--ink-mt)}
+.ledger .ty{font:600 12px var(--disp);white-space:nowrap}
+.ledger .ty.board{color:var(--amber-ink)}
+.ledger .prp{font:600 10.5px var(--disp);border:1px dashed var(--ink-mt);color:var(--ink-mt);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.ledger .amt{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--amber-ink)}
+@media(max-width:700px){.ledger thead{display:none}.ledger tr{display:grid;padding:8px 0;border-bottom:1px solid var(--ink-ln)}.ledger td{border:0;padding:2px 0}}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(max-width:860px){.rules{grid-template-columns:1fr}}
+.rule{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.rule b{display:block;font:600 13.5px var(--disp);margin-bottom:3px}
+.rule.t{background:var(--teal-t);color:var(--teal-d)}
+.rule.a{background:var(--amber-t);color:var(--amber-d)}
+.rule.k{background:var(--amber-pan);color:var(--ink-mt)}.rule.k b{color:var(--amber-ink)}
+/* forms */
+form.f{display:grid;gap:12px}
+.fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.fr{grid-template-columns:1fr}}
+.fl{display:grid;gap:4px}
+.fl label{font:600 13px var(--disp);color:var(--ink)}
+.fl label small{font:500 12px var(--txt);color:var(--grey)}
+.fl input,.fl select,.fl textarea{font-size:16px;min-height:44px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.fl textarea{min-height:76px;resize:vertical}
+.fmsg{font-size:13.5px;border-radius:10px;padding:9px 12px}
+.fmsg.warn{background:var(--amber-t);color:var(--amber-d);border:1px solid var(--amber-ln)}
+.fmsg.ok{background:var(--teal-t);color:var(--teal-d)}
+dialog{border:0;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(23,25,28,.3);background:var(--paper);color:var(--body)}
+dialog::backdrop{background:rgba(23,25,28,.45)}
+.dlg{padding:20px 22px}
+.dlg h2{font-size:21px;margin-bottom:4px}
+.dlg .x{float:right;border:0;background:none;font:700 22px var(--disp);color:var(--grey);cursor:pointer;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
+/* intake */
+.q{display:grid;gap:10px}
+.qi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.qi .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.qi h3{font-size:16px}
+.clock{margin-left:auto;font:700 13px var(--disp);font-variant-numeric:tabular-nums;color:var(--teal);white-space:nowrap}
+.clock.late{color:var(--amber-d)}
+.qi dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;margin:0;font-size:13.5px}
+.qi dt{font:600 12.5px var(--disp);color:var(--grey)}.qi dd{margin:0}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--div);padding-top:10px}
+.ans input{flex:1 1 220px;min-height:40px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-size:15px}
+.tests3{display:grid;gap:8px}
+.tests3 label{display:flex;gap:10px;align-items:flex-start;font-size:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer}
+.tests3 input{width:18px;height:18px;margin-top:2px;accent-color:var(--teal)}
+/* rhythm */
+.beats{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:12px;overflow:hidden}
+.beats th{text-align:left;font:600 12px var(--disp);color:var(--grey);background:var(--chip);padding:8px 10px}
+.beats td{padding:10px;border-top:1px solid var(--div);vertical-align:top}
+.beats td:first-child{font:600 13px var(--disp);color:var(--ink);white-space:nowrap}
+.beats tr.bd td:first-child{color:var(--amber)}
+.yr{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;overflow-x:auto}
+.yrg{display:grid;grid-template-columns:150px repeat(12,minmax(46px,1fr));gap:4px 0;min-width:760px;align-items:center}
+.yrg .mh{font:600 11.5px var(--disp);color:var(--grey);text-align:center;border-left:1px solid var(--div)}
+.yrg .rl{font:600 12.5px var(--disp);color:var(--ink);padding-right:8px}
+.yrg .bar{height:26px;border-radius:6px;font:600 11.5px/26px var(--disp);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:var(--teal)}
+.yrg .bar.l2{background:var(--teal-2)}.yrg .bar.l3{background:var(--teal-ln)}.yrg .bar.l4{background:var(--teal-d)}
+.yrg .bar.sp{background:var(--teal-t);color:var(--teal-d);border:1px solid var(--teal-l2)}
+.yrg .bar.sp.dash{border-style:dashed;background:transparent}
+.yrg .bd{height:26px;border-radius:6px;background:var(--amber);color:#fff;font:600 11.5px/26px var(--disp);text-align:center}
+.yrg .mk{font-size:11.5px;color:var(--grey);line-height:1.3;padding:2px 4px;border-left:2px solid var(--teal)}
+.ms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ms li{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.ms li b{display:block;font:700 15px var(--disp);color:var(--ink)}
+.ms li.done{opacity:.6}
+</style>
+
+<style>
+/* capsule scoring */
+.sc-steps{margin-bottom:18px}
+.tri{display:grid;gap:8px}
+.tri-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+@media(max-width:860px){.tri-row{grid-template-columns:1fr}}
+.tri-row b{font:600 14.5px var(--disp);color:var(--ink)}
+.tri-row .why{font-size:13px;color:var(--grey)}
+.tri-row .why .pill{margin-right:6px}
+.tri-seg button{min-height:36px;font-size:12.5px;padding:5px 11px}
+.tri-seg button[aria-pressed=true].tv{background:var(--teal)}
+.tri-seg button[aria-pressed=true].tc{background:var(--ink)}
+.tri-seg button[aria-pressed=true].tp{background:var(--amber)}
+.me{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--teal-t);border-radius:12px;padding:12px 14px;margin-bottom:14px;color:var(--teal-d);font-size:14px}
+.me b{font-weight:600}
+.me .prog{font:700 14px var(--disp);font-variant-numeric:tabular-nums}
+.me label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.me input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal)}
+.sc-card{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--teal);border-radius:12px;margin-bottom:10px}
+.sc-card>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.sc-card>summary::-webkit-details-marker{display:none}
+.sc-card h3{font-size:16.5px}
+.sc-card .cnt{margin-left:auto;font:600 12.5px var(--disp);color:var(--grey)}
+.sc-body{padding:0 16px 14px}
+.crit{width:100%;border-collapse:collapse;font-size:13.5px}
+.crit th{text-align:left;font:600 12px var(--disp);color:var(--grey);background:var(--chip);padding:7px 9px}
+.crit td{padding:8px 9px;border-top:1px solid var(--div);vertical-align:top}
+.crit tr.grp td{background:var(--paper);font:600 12.5px var(--disp);color:var(--teal);padding:6px 9px}
+.crit .cn{font-weight:600;color:var(--ink)}
+.crit .ch{display:block;font-size:12px;color:var(--grey);font-weight:400}
+.pick{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--card)}
+.pick button{width:38px;height:38px;border:0;border-left:1px solid var(--div);background:none;font:600 14px var(--disp);color:var(--grey);cursor:pointer}
+.pick button:first-child{border-left:0}
+.pick button[aria-pressed=true]{background:var(--teal);color:#fff}
+.sug{font-size:12.5px;color:var(--teal-d)}
+.sug b{font:700 13px var(--disp);display:inline-block;min-width:16px;text-align:center;background:var(--teal-t);border-radius:5px;padding:0 5px;margin-right:5px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;align-items:start}
+@media(max-width:980px){.cmp{grid-template-columns:1fr}}
+.wts{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.wts h3{font-size:16px}
+.wts .gh{font:600 12.5px var(--disp);color:var(--teal);margin-top:6px}
+.wt{display:grid;grid-template-columns:minmax(0,1fr) 110px 30px;gap:8px;align-items:center;font-size:13px}
+.wt input{width:100%;accent-color:var(--teal);height:28px}
+.wt output{font:700 12.5px var(--disp);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.tri-d{background:var(--card);border:1px solid var(--border);border-radius:12px}
+.tri-d>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:10px 16px;align-items:center;padding:12px 14px}
+.tri-d>summary::-webkit-details-marker{display:none}
+.tri-d>summary b{font:600 14.5px var(--disp);color:var(--ink)}
+.tri-d>summary .why{font-size:13px;color:var(--grey)}
+.tri-d>summary .why .pill{margin-right:6px}
+@media(max-width:760px){.tri-d>summary{grid-template-columns:1fr}}
+.chev{display:inline-block;width:8px;height:8px;border-right:2px solid var(--grey);border-bottom:2px solid var(--grey);transform:rotate(-45deg);margin-right:8px;transition:transform .15s;vertical-align:1px}
+details[open]>summary .chev{transform:rotate(45deg)}
+.cap{padding:0 14px 14px;font-size:13.5px;color:var(--ink)}
+.cap .cap-what{margin:0 0 10px;font-size:14px}
+.cap .cap-bc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:700px){.cap .cap-bc,.cap .cap-g{grid-template-columns:1fr}}
+.cap .cap-box{background:var(--chip);border-radius:10px;padding:9px 11px}
+.cap .lab{display:block;font:600 11px var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--grey);margin-bottom:3px}
+.cap .cap-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-bottom:10px}
+.cap .cap-g p{margin:0;font-size:13px;color:var(--grey)}
+.cap .cap-g p b{color:var(--ink);font-weight:600}
+.cap .cert{font:600 10.5px var(--disp);color:var(--teal-d);background:var(--teal-t);border-radius:999px;padding:1px 7px;margin-left:4px}
+.cap .gate{font:600 10.5px var(--disp);color:var(--amber-d);background:var(--amber-t);border:1px solid var(--amber-ln);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.cap h4{font:600 12.5px var(--disp);color:var(--ink);margin:12px 0 6px}
+.cap ol.cap-t{margin:0;padding-left:18px;font-size:13px;color:var(--grey)}
+.cap ol.cap-t li{margin-bottom:5px}
+.cap ol.cap-t b{color:var(--ink);font-weight:600}
+.cap table.cap-s{width:100%;border-collapse:collapse;font-size:12.5px}
+.cap table.cap-s td{padding:5px 6px;border-top:1px solid var(--div);vertical-align:top;color:var(--grey)}
+.cap table.cap-s td.s{font:700 13px var(--disp);color:var(--teal);width:28px;text-align:center}
+.cap table.cap-s td.k{color:var(--ink);font-weight:600;white-space:nowrap}
+.cap .cap-acts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.cap-m{border:1px solid var(--border);border-radius:10px;margin-top:8px;background:var(--paper)}
+.cap-m>summary{cursor:pointer;padding:8px 12px;font:600 13px var(--disp);color:var(--ink);list-style:none}
+.cap-m>summary::-webkit-details-marker{display:none}
+.cap-m .cap{padding:0 12px 12px}
+.pl-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:860px){.pl-pick{grid-template-columns:1fr}}
+.pl-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.pl-box h3{font:600 14px var(--disp);margin:0 0 8px;color:var(--ink)}
+.pl-ch{display:flex;flex-wrap:wrap;gap:6px}
+.pl-ch label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:4px 10px 4px 8px;font-size:13px;cursor:pointer;background:var(--paper)}
+.pl-ch label.on{background:var(--teal-t);border-color:var(--teal);color:var(--teal-d)}
+.pl-ch label.bon{background:var(--amber-t);border-color:var(--amber-ln);color:var(--amber-d)}
+.pl-ch label.via{border-style:dashed}
+.pl-ch input{accent-color:var(--teal);margin:0}
+.pl-ch .sc{font:700 11px var(--disp);color:var(--grey)}
+.pl-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px;color:var(--grey);margin-top:10px}
+.pl-ctl input[type=number]{width:72px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;font:inherit}
+.pl-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.pl-kpi div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.pl-kpi b{display:block;font:700 22px var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
+.pl-kpi span{font-size:12px;color:var(--grey)}
+.pl-verdict{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.pl-verdict.fit{background:var(--teal-t);border:1px solid var(--teal);color:var(--teal-d)}
+.pl-verdict.tight{background:var(--amber-t);border:1px solid var(--amber-ln);color:var(--amber-d)}
+.pl-verdict.over{background:var(--ink);color:#F2B66B}
+.pl-verdict ul{margin:6px 0 0;padding-left:18px}
+.gt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.gt th,.gt td{border-top:1px solid var(--div);padding:4px 0;vertical-align:middle}
+.gt th{font:600 10.5px var(--disp);color:var(--grey);text-align:center}
+.gt th.l,.gt td.l{text-align:left;padding:5px 8px 5px 0;width:38%}
+.gt td.l .vc2{margin-right:6px}
+.gt td.wk{position:relative;height:22px}
+.gt td.wk.jan,.gt th.jan{background:rgba(14,90,87,.06)}
+.gt td.wk i{position:absolute;left:0;right:0;top:5px;height:12px;background:var(--teal)}
+.gt td.wk i.g{background:var(--amber)}
+.gt td.wk i.s{border-radius:6px 0 0 6px}.gt td.wk i.e{border-radius:0 6px 6px 0}.gt td.wk i.s.e{border-radius:6px}
+.gt tr.ws td{background:var(--chip);font:600 12.5px var(--disp);color:var(--ink);padding:7px 8px}
+.gt tr.ws td .note{font:400 12px var(--body,inherit);color:var(--grey);margin-left:6px}
+.gt tr.ld td.wk{text-align:center;font:700 11.5px var(--disp);color:var(--ink)}
+.gt tr.ld td.wk.ov{background:var(--ink);color:#F2B66B}
+.gt tr.ld td.wk.hi{background:var(--amber-t);color:var(--amber-d)}
+.pl-jan{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:8px 0 18px}
+.pl-jan .c{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.pl-jan .c h4{font:600 13.5px var(--disp);margin:0 0 4px;color:var(--ink)}
+.pl-jan .c ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:var(--grey)}
+.pl-jan .c .own{font-size:12px;color:var(--grey)}
+.pl-jan .c .own.no{color:var(--amber-d)}
+.rk{display:grid;gap:8px}
+.rkr{background:var(--card);border:1px solid var(--border);border-radius:12px}
+.rkr>summary{list-style:none;cursor:pointer;padding:10px 14px;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(90px,30%) 54px;gap:10px;align-items:center}
+.rkr>summary::-webkit-details-marker{display:none}
+@media(max-width:600px){.rkr>summary{grid-template-columns:28px minmax(0,1fr) 48px}.rkr .bar2{grid-column:2/4}}
+.rkr .n{font:700 18px var(--disp);color:var(--teal);font-variant-numeric:tabular-nums}
+.rkr .nm b{font:600 14.5px var(--disp);color:var(--ink);display:block}
+.rkr .nm>span{font-size:12px;color:var(--grey)}
+.bar2{height:14px;background:var(--teal-t);border-radius:7px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--teal)}
+.rkr .v{font:700 17px var(--disp);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.rkr .flag{font:600 11px var(--disp);color:var(--amber-d);background:var(--amber-t);border:1px solid var(--amber-ln);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.rk-b{padding:0 14px 14px}
+.mx{width:100%;border-collapse:collapse;font-size:13px}
+.mx th{text-align:left;font:600 11.5px var(--disp);color:var(--grey);background:var(--chip);padding:6px 8px;white-space:nowrap}
+.mx td{padding:7px 8px;border-top:1px solid var(--div);vertical-align:top;font-variant-numeric:tabular-nums}
+.mx td.c{text-align:center}
+.mx tr.hot td{background:var(--amber-t)}
+.mx .who{font-size:11.5px;color:var(--grey)}
+.sl-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.sl-s{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.sl-s b{font:600 15px var(--disp);color:var(--ink)}.sl-s span{font-size:14px;color:var(--body)}.sl-s em{font-style:normal;font:600 12.5px var(--disp);color:var(--teal)}
+.sl-vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.sl-v{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px}.sl-v.p{border-color:var(--teal-m);background:var(--teal-t)}
+.sl-v .sl-k{font:600 12px var(--disp);color:var(--teal)}.sl-v h3{margin:2px 0 6px;font-size:20px}.sl-v p{font-size:14px;color:var(--body);margin:0 0 8px}.sl-v h4{font:600 13px var(--disp);margin:10px 0 2px}.sl-v ul{margin:2px 0 0;padding-left:18px;font-size:13.5px;color:var(--body)}
+.sl-st{margin:6px 0}.sl-st .pill{cursor:pointer;margin:2px 2px 0 0}.sl-f{margin-top:10px;font-size:13px;color:var(--amber-d)}
+.lnk{all:unset;cursor:pointer;color:var(--ink)}.lnk:hover,.lnk:focus-visible{text-decoration:underline}
+.sl-ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.sl-l{border:1px solid var(--border);border-radius:12px;padding:10px 14px}.sl-l h4{font:600 13.5px var(--disp);margin:0 0 4px}.sl-l ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--body)}
+.pl-more{margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--card)}.pl-more>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:32px}
+.lock{border:1px dashed var(--chev);border-radius:12px;padding:16px 18px;color:var(--body);font-size:14px;background:var(--card)}
+</style>
+<style>
+/* shared work */
+.ws{display:grid;gap:12px}
+.wsc{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--teal);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.wsc .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.wsc .no{font:700 13px var(--disp);color:var(--teal)}
+.wsc h3{font-size:17px}
+.wsc .meta{margin-left:auto;font:600 12.5px var(--disp);color:var(--grey);white-space:nowrap}
+.wsc p{margin:0;font-size:14px}
+.wsc .chips{display:flex;flex-wrap:wrap;gap:6px}
+.wsc .chips button{font:600 12px var(--disp);border:1px solid var(--teal-l2);background:var(--teal-t);color:var(--teal-d);border-radius:999px;padding:4px 10px;cursor:pointer;min-height:30px}
+.wsl{list-style:none;margin:0;padding:0;font-size:13.5px}
+.wsl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--div)}
+.wsl li:first-child{border-top:0}
+.wsl .vc2{font:700 11.5px var(--disp);color:var(--teal);white-space:nowrap}
+.wsl .wk{font-size:12px;color:var(--grey);white-space:nowrap;font-variant-numeric:tabular-nums}
+.own{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.own input{min-height:38px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;font-size:15px;flex:0 1 240px}
+.own b{color:var(--ink);font-weight:600}
+.feeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.fd{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13.5px;display:grid;gap:6px}
+.fd b{font:600 14px var(--disp);color:var(--ink)}
+.fd .arrow{font:600 12.5px var(--disp);color:var(--teal)}
+.later{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.later li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:var(--amber-t);border:1px solid var(--amber-ln);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--amber-d)}
+.later li b{color:var(--ink);font-weight:600}
+.later .c{font:700 13px var(--disp);white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<dialog id="dlgDec" aria-labelledby="dlgDecT"><div class="dlg">
+ <button class="x" type="button" data-close aria-label="Close">×</button>
+ <h2 id="dlgDecT">Log a decision</h2>
+ <p class="note" style="margin:0 0 14px">Every acceptance, pause, park, kill and spend case goes in the log, with who decided and why. A confirmed decision moves the venture on the board.</p>
+ <form class="f" id="fDec">
+  <div class="fr">
+   <div class="fl"><label for="dDate">Date</label><input type="date" id="dDate" required></div>
+   <div class="fl"><label for="dVen">Venture <small>(optional)</small></label><select id="dVen"></select></div>
+  </div>
+  <div class="fr">
+   <div class="fl"><label for="dType">Decision</label><select id="dType" required></select></div>
+   <div class="fl"><label for="dBy">Decided by</label><select id="dBy" required>
+    <option>Head of RBB</option><option>RBB Board</option><option>Sponsor</option><option>Darling</option><option>Limineer (proposal)</option></select></div>
+  </div>
+  <div class="fr" id="dSpendRow" hidden>
+   <div class="fl"><label for="dAmt">Amount, EUR thousands</label><input type="number" id="dAmt" min="0" step="1" inputmode="decimal"></div>
+   <div class="fl"><label for="dFor">What it buys <small>(lab time, a trial, an asset)</small></label><input type="text" id="dFor"></div>
+  </div>
+  <div class="fl" id="dRouteRow" hidden><label for="dRoute">Route</label><select id="dRoute"><option>Partner or joint venture</option><option>License</option><option>Spin out</option><option>Acquire</option><option>Build inside Rousselot</option></select></div>
+  <div class="fl"><label for="dWhy">Why <small>(the evidence and the reason; a kill needs one)</small></label><textarea id="dWhy" required></textarea></div>
+  <div class="fl"><label for="dStatus">Status</label><select id="dStatus"><option value="confirmed">Confirmed: decided</option><option value="proposed">Proposed: for the next decision</option></select></div>
+  <div class="fmsg warn" id="dMsg" hidden></div>
+  <div class="acts"><button class="btn p" type="submit">Add to the log</button><button class="btn" type="button" data-close>Cancel</button></div>
+ </form>
+</div></dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="seed.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const $=(s,el=document)=>el.querySelector(s),$$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+const pd=s=>{if(!s)return null;const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?new Date(+m[1],+m[2]-1,+m[3],12):null;};
+const fmt=(s,y)=>{const d=typeof s==='string'?pd(s):s;return d?d.toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'}):'';};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600);};
+/* safe subset of HTML for signal bodies: p, a (https only), b, strong, em, i, ul, ol, li, br */
+function clean(html){const tpl=document.createElement('template');tpl.innerHTML=String(html||'');const ok=new Set(['P','A','B','STRONG','EM','I','UL','OL','LI','BR']);
+ const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));return;}
+  const href=c.tagName==='A'?c.getAttribute('href'):null;[...c.attributes].forEach(a=>c.removeAttribute(a.name));
+  if(c.tagName==='A'){if(href&&/^https:\/\//i.test(href)){c.setAttribute('href',href);c.setAttribute('target','_blank');c.setAttribute('rel','noopener');}}walk(c);}
+  else if(c.nodeType!==3)c.remove();});};walk(tpl.content);const d=document.createElement('div');d.appendChild(tpl.content);return d.innerHTML;}
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+
+const STAGES=[
+ {k:'intake',n:'Intake',lt:'origination',q:'Is there a shift, or an R&D idea, worth betting on?'},
+ {k:'discovery',n:'Discovery',lt:'vetting',q:'Is there a problem someone will pay to solve, and can Rousselot solve it?'},
+ {k:'validation',n:'Validation',lt:'',q:'Will someone commit?'},
+ {k:'build',n:'Build',lt:'',q:'Can it grow into a business?'},
+ {k:'route',n:'Route to market',lt:'',q:'Who should own and grow it?'}];
+const SIDX=Object.fromEntries(STAGES.map((s,i)=>[s.k,i]));
+const STATUS={active:'Running',proposed:'Proposed for sprint 1',staged:'Staged behind another',seeded:'Seeded, stage check due',candidate:'Candidate',paused:'Paused',parked:'Parked',killed:'Killed',core:'Back to the core'};
+const OFFBOARD=new Set(['parked','killed','core']);
+const LADDER=['Desk work','Buyer and stakeholder conversations','Samples and lab prototypes (as necessary)','Paid pilot or co-development','Clinical or field trials (as necessary)'];
+const CLAIM_ST={untested:'To test',testing:'Testing',held:'Held',broke:'Broke'};
+const DTYPES=[
+ {k:'accept',n:'Accept into discovery',board:false,screen:true},
+ {k:'continue',n:'Continue (pursue): move to the next stage',board:'past'},
+ {k:'explore',n:'Keep exploring (explore)',board:false},
+ {k:'pause',n:'Pause',board:false},
+ {k:'park',n:'Park',board:true},
+ {k:'kill',n:'Kill',board:true},
+ {k:'core',n:'Back to the core business',board:false,screen:true},
+ {k:'notnow',n:'Not now (intake answer)',board:false,screen:true},
+ {k:'ipark',n:'Parked at intake',board:false,screen:true},
+ {k:'spend',n:'Spend case beyond the fee',board:true},
+ {k:'route',n:'Route to market chosen',board:true},
+ {k:'fit',n:'Portfolio fit with the two engines checked',board:true},
+ {k:'other',n:'Other decision',board:false}];
+const DT=Object.fromEntries(DTYPES.map(d=>[d.k,d]));
+const BOARD_TYPES=new Set(['continue','park','kill','spend','route','fit']);
+
+const S={meta:null,ventures:{},claims:{},decisions:{},intake:{},signals:{},watch:{},scoring:{},suggest:{},triage:{},ballots:{},work:{},bundles:{}};
+const ready={meta:false,ventures:false,claims:false,decisions:false,intake:false,signals:false,watch:false,scoring:false,suggest:false,triage:false,ballots:false,work:false,bundles:false};
+let resetArm=false,resetT=null,USER=null,UID=null,NAMES={},myDraft={},myGroup='Limineer',scStep='triage',showSug=false,justCompare=false,W=null,basis='claude',saveT=null,cmpMode='both';
+let db=null,canWrite=false,current=null,pending=false,period='2027',vFilter='all',mwLens='all',mwStatus='new',drafts={};
+if(todayISO()<'2027-01-01')period='q4';
+
+/* ---------- derived ---------- */
+const M=()=>S.meta||{};
+const vens=()=>Object.values(S.ventures).sort((a,b)=>(a.order??99)-(b.order??99));
+const claimsOf=id=>Object.values(S.claims).filter(c=>c.venture===id).sort((a,b)=>(a.order??99)-(b.order??99));
+const decs=()=>Object.values(S.decisions).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||'').localeCompare(a.at||''));
+const vName=id=>S.ventures[id]?S.ventures[id].name:'';
+const sprint=()=>M().sprint||null;
+const wkDate=(w)=>{const sp=sprint();return sp&&sp.start?addDays(sp.start,(w-1)*7):null;};
+const P=()=>period==='2027'?{from:'2027-01-01',to:'2027-12-31',label:'2027 to date'}:{from:'2026-09-01',to:'2026-12-31',label:'Q4 2026 set-up'};
+const inP=(d,p=P())=>d&&d>=p.from&&d<=p.to;
+const isBoardType=(t,v)=>t==='continue'?(v&&SIDX[v.stage]>=1):BOARD_TYPES.has(t);
+
+function measures(){
+ const p=P(),V=vens(),D=decs().filter(d=>inP(d.date,p));
+ const conf=D.filter(d=>d.status!=='proposed');
+ const sideD=D.filter(d=>DT[d.type]&&DT[d.type].screen&&!d.venture),screenedV=V.filter(v=>inP(v.screenedAt,p)).length,coreN=sideD.length,coreProp=sideD.filter(d=>d.status==='proposed').length,screened=screenedV+coreN;
+ const accepted=V.filter(v=>inP(v.acceptedAt,p)).length;
+ const proposedN=V.filter(v=>v.status==='proposed').length;
+ const C=Object.values(S.claims);
+ const tested=C.filter(c=>(c.status==='held'||c.status==='broke')&&inP(c.testedAt,p)).length;
+ const testing=C.filter(c=>c.status==='testing').length;
+ const gates=conf.filter(d=>['continue','explore','park','kill'].includes(d.type));
+ const kills=gates.filter(d=>d.type==='kill'),clean=kills.filter(d=>(d.why||'').trim().length>20);
+ const fits=conf.filter(d=>d.type==='fit');
+ return {p,screened,screenedV,coreN,coreProp,accepted,proposedN,tested,testing,gates:gates.length,pass:gates.filter(d=>d.type==='continue').length,parks:gates.filter(d=>d.type==='park').length,kills:kills.length,clean:clean.length,lastFit:fits[0]||null};
+}
+
+/* ---------- views ---------- */
+let TABS=[];
+function render(){
+ const ae=document.activeElement;
+ if(ae&&$('#views').contains(ae)&&ae.matches('input,textarea,select')){pending=true;return;}
+ pending=false;
+ if(!vens().length&&!S.meta){$('#views').innerHTML=`<div class="loading"><h2>Nothing loaded yet</h2><p>No data is loaded. Use Data, then Reset to the 11 Dec snapshot, or import an export file.</p></div>`;return;}
+ const nNew=Object.values(S.signals).filter(s=>s.status==='new').length;
+ const nIn=Object.values(S.intake).filter(i=>i.status!=='answered').length;
+ TABS=[{id:'overview',l:'Overview'},...(S.scoring.shortlist?[{id:'shortlist',l:'Draft shortlist'}]:[]),{id:'ventures',l:'Ventures'},{id:'score',l:'Capsule scoring'},{id:'work',l:'Shared work'},{id:'watch',l:'Market watch',b:nNew},{id:'log',l:'Decision log'},{id:'intake',l:'Intake',b:nIn},{id:'rhythm',l:'Rhythm and 2027'}];
+ $('#rail').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t.id}" aria-selected="false">${esc(t.l)}${t.b?`<span class="badge">${t.b}</span>`:''}</button>`).join('');
+ const y=window.scrollY,open=$$('details[open][id]').map(d=>d.id);
+ $('#views').innerHTML=vOverview()+vShort()+vVentures()+vScore()+vWork()+vWatch()+vLog()+vIntake()+vRhythm();
+ open.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true;});
+ if(current===null){const h=(location.hash||'').slice(1);current=TABS.some(t=>t.id===h)?h:'overview';}
+ show(current);window.scrollTo(0,y);
+}
+function show(id){current=id;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+id);$$('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===id)));}
+function go(id,anchor){show(id);try{history.replaceState(null,'','#'+id)}catch(e){}
+ if(anchor){const el=document.getElementById(anchor);if(el){if(el.tagName==='DETAILS')el.open=true;setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),30);}}else window.scrollTo({top:0});}
+
+function vOverview(){
+ const m=measures(),V=vens(),on=V.filter(v=>!OFFBOARD.has(v.status)),offV=V.filter(v=>OFFBOARD.has(v.status));
+ const sp=sprint(),perSprint=sp&&on.filter(v=>v.status==='active').length?` · ${Math.round(m.tested/Math.max(1,on.filter(v=>v.status==='active').length)*10)/10} per running venture`:'';
+ const tiles=[
+  {l:'Ideas screened / accepted',s:'answered at intake / taken into discovery',v:`${m.screenedV} / ${m.accepted}`,t:'[15–25 / 4–6] a year',x:[m.coreN?`plus ${m.coreN} sent closer to the core or parked${m.coreProp?` (${m.coreProp} still proposed)`:''}`:'',m.proposedN?`${m.proposedN} proposed for sprint 1, not yet accepted`:''].filter(Boolean).join(' · ')},
+  {l:'Beliefs tested',s:'testable claims (hypotheses) with a result',v:m.tested,t:'[3+ per sprint] per venture',x:`${m.testing} testing now${perSprint}`},
+  {l:'Gate passes, parks and kills',s:'continue, keep exploring, park, kill',v:m.gates,t:'[1+ clean kill, with reasons]',x:`${m.pass} passed · ${m.parks} parked · ${m.kills} killed${m.kills?` (${m.clean} with reasons)`:''}`},
+  {l:'Fit with either engine',s:'portfolio checked at the board',v:m.lastFit?fmt(m.lastFit.date):'Not yet',t:'[every board]',x:m.lastFit?'last check by the RBB Board':'first check at Board 1, late March'}];
+ const cols=STAGES.map(s=>{const vs=on.filter(v=>v.stage===s.k);return `<div class="col"><h3>${esc(s.n)}${s.lt?` <span class="br">(${esc(s.lt)})</span>`:''}<span class="n">${vs.length}</span></h3><p class="q">${esc(s.q)}</p>${vs.map(vChip).join('')||'<span class="note" style="color:var(--teal-d)">None yet</span>'}</div>`;}).join('');
+ const off=offV.length?`<div class="off"><span class="lab">Off the board</span>${offV.map(v=>`<button data-ven="${esc(v._id)}" class="${v.status==='killed'?'kill':''}">${esc(v.short||v.name)} · ${esc(STATUS[v.status]||v.status)}</button>`).join('')}</div>`:'';
+ const S2=Object.values(S.signals);const live=new Set(on.map(v=>v._id));
+ const cnt={v:S2.filter(s=>lensOf(s)==='venture'&&s.status==='new').length,a:S2.filter(s=>lensOf(s)==='area'&&s.status==='new').length,w:S2.filter(s=>lensOf(s)==='watch'&&s.status==='new').length};
+ const top=S2.filter(s=>s.status==='new').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4);
+ return `<section class="view" id="v-overview" hidden>
+ <header class="ov-top"><div><div class="eyebrow">Rousselot Business Building · live dashboard</div>
+ <h1 class="h1">One place that runs the ventures and watches the market around them</h1>
+ <p class="lede">Ventures move on when the evidence is in, not when a date arrives. This page shows where each one stands, what it is testing, what was decided and why, and what changed in its market this week.</p></div>
+ <div class="seg" role="group" aria-label="Period"><button data-period="2027" aria-pressed="${period==='2027'}">2027</button><button data-period="q4" aria-pressed="${period!=='2027'}">Q4 2026 set-up</button></div></header>
+ <div class="sec" style="margin-top:8px"><h2>Runs the ventures <span class="br" style="font-size:15px">· ${esc(m.p.label)}</span></h2>
+ <div class="meas">${tiles.map(t=>`<div class="m"><div class="l">${esc(t.l)}<small>${esc(t.s)}</small></div><b>${esc(t.v)}</b><div class="tg">Aim <em>${esc(t.t)}</em></div>${t.x?`<div class="x">${esc(t.x)}</div>`:''}</div>`).join('')}</div>
+ <p class="norev">No revenue target in 2027. Figures in [brackets] are the governance draft's suggestions, to tune after the first sprints.</p></div>
+ <div class="sec"><h2>Where every venture stands</h2><p class="sub">Solid cards are running; dashed cards are proposed for sprint 1 and wait on the capsule choice. Seeded ventures enter at the stage their evidence supports. Select one to open it.</p>
+ <div class="board">${cols}</div>${off}</div>
+ <div class="sec g2">
+  <div class="card"><h2 style="font-size:19px;margin-bottom:8px">Coming up and needing attention</h2><ul class="next">${nextItems().map(n=>`<li class="${n.c||''}"><span class="d">${esc(n.d)}<small>${esc(n.s||'')}</small></span><span class="w">${n.h}</span></li>`).join('')||'<li><span class="d">Clear</span><span class="w">Nothing due.</span></li>'}</ul></div>
+  <div class="card"><h2 style="font-size:19px;margin-bottom:8px">Watches the market</h2>
+   <div class="lens3"><button data-lens="venture"><b>${cnt.v}</b><span>new on live ventures: moves that change a belief or the crux</span></button><button data-lens="area"><b>${cnt.a}</b><span>new in their areas</span></button><button data-lens="watch"><b>${cnt.w}</b><span>new in areas under watch, to pick the next ventures early</span></button></div>
+   <ul class="mini">${top.map(s=>`<li><div class="meta">${lensPill(s)}<span class="note">${esc(fmt(s.date,true))}</span></div><a href="#watch" data-go="watch" data-anchor="sig-${esc(s._id)}">${esc(s.headline)}</a></li>`).join('')||'<li class="note">No new signals.</li>'}</ul></div>
+ </div></section>`;
+}
+function vShort(){const D=S.scoring.shortlist;if(!D)return '';
+ const vn=id=>(S.ventures[id]||{}).short||(S.ventures[id]||{}).name||id;
+ const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+ const cards=(D.ventures||[]).map(v=>`<article class="sl-v ${v.kind==='Product venture'?'p':''}"><div class="sl-k">${esc(v.kind||'')}</div><h3><button class="lnk" data-ven="${esc(v.id)}">${esc(vn(v.id))}</button></h3><p>${esc(v.line||'')}</p>
+  ${(v.strands||[]).length?`<div class="sl-st"><span class="note">Follows from it:</span> ${(v.strands||[]).filter(id=>S.ventures[id]).map(id=>`<button class="pill" data-ven="${esc(id)}">${esc(vn(id))}</button>`).join(' ')}${v.strandNote?`<p class="note">${esc(v.strandNote)}</p>`:''}</div>`:''}
+  <h4>In January</h4><ul>${li(v.jan)}</ul>${v.first?`<div class="sl-f"><b>Needs first:</b> ${esc(v.first)}</div>`:''}</article>`).join('');
+ const steps=(D.steps||[]).map(x=>`<div class="sl-s"><b>${esc(x.k)}</b><span>${esc(x.t)}</span><em>${esc(x.where)}</em></div>`).join('');
+ const lists=(D.lists||[]).map(l=>`<div class="sl-l"><h4>${esc(l.h)}</h4><ul>${li(l.items)}</ul></div>`).join('');
+ return `<section class="view" id="v-shortlist" hidden><header><div class="eyebrow">${esc(D.eyebrow||'Draft shortlist')}</div><h1 class="h1">${esc(D.title||'')}</h1><p class="lede">${esc(D.lede||'')}</p></header>
+ <div class="sec" style="margin-top:22px"><h2>What going further down means</h2><div class="sl-steps">${steps}</div></div>
+ <div class="sec"><h2>The three ventures, and what each does in January</h2><div class="sl-vs">${cards}</div>
+ <div class="pl-ctl" style="margin-top:12px"><button class="btn sm" data-slload="core">See the load for these three in the January plan</button><button class="btn sm" data-slload="all">Include the Blend House strands</button></div>
+ <p class="note">${'Loading sets the plan selection on the scoring tab, saved in this browser.'}</p></div>
+ <div class="sec"><h2>Everything else</h2><div class="sl-ls">${lists}</div>${D.updated?`<p class="note">Pencilled in ${esc(fmt(D.updated,true))}. A draft to discuss on 15 December, not a decision.</p>`:''}</div></section>`;}
+function vChip(v){return `<button class="vc ${v.status==='proposed'||v.status==='staged'?'prop':''}" data-ven="${esc(v._id)}"><span class="c">${esc(v.code||'')}</span><b>${esc(v.short||v.name)}</b><span class="s">${esc(STATUS[v.status]||'')}</span></button>`;}
+function nextItems(){
+ const t=todayISO(),out=[];
+ (M().milestones||[]).forEach(x=>{if(x.date>=t)out.push({k:x.date,d:fmt(x.date),s:x.status==='confirmed'?'confirmed':'planned',h:esc(x.label),c:x.kind==='board'?'amb':''});});
+ const sp=sprint();if(sp&&sp.start>=t)out.push({k:sp.start,d:fmt(sp.start),s:'planned',h:`<b>${esc(sp.label)}</b> starts (${esc(sp.weeks)} weeks)`});
+ (M().boards||[]).forEach(b=>{if((b.sort||'')>=t)out.push({k:b.sort,d:b.when,s:'to hold',h:`<b>${esc(b.label)}</b>${b.note?` · ${esc(b.note)}`:''}`,c:'amb'});});
+ Object.values(S.intake).filter(i=>i.status!=='answered').forEach(i=>{const due=addDays(i.date,30),left=daysBetween(t,due);if(left<=10)out.push({k:due,d:fmt(due),s:left<0?`${-left} days late`:`${left} days left`,h:`Intake answer due: <b>${esc(i.short||'idea')}</b>`,c:'att'});});
+ if(sp&&sp.start<=t)Object.values(S.claims).filter(c=>c.status!=='held'&&c.status!=='broke'&&c.weeks&&S.ventures[c.venture]&&S.ventures[c.venture].status==='active').forEach(c=>{const end=wkDate(c.weeks[1]+1);if(end&&end<=addDays(t,7))out.push({k:end,d:fmt(end),s:end<t?'past its window':'window closing',h:`${esc(vName(c.venture))}: <b>${esc(c.name)}</b>`,c:'att'});});
+ return out.sort((a,b)=>String(a.k).localeCompare(String(b.k))).slice(0,9);
+}
+
+function vVentures(){
+ const V=vens(),f=vFilter;
+ const list=V.filter(v=>f==='all'?true:f==='live'?!OFFBOARD.has(v.status)&&v.status!=='candidate':f==='cand'?v.status==='candidate':OFFBOARD.has(v.status));
+ const n=k=>V.filter(v=>k==='live'?!OFFBOARD.has(v.status)&&v.status!=='candidate':k==='cand'?v.status==='candidate':OFFBOARD.has(v.status)).length;
+ return `<section class="view" id="v-ventures" hidden><header><div class="eyebrow">Ventures (NBOs)</div><h1 class="h1">Each venture, its belief, its crux and what it is testing</h1>
+ <p class="lede">A venture capsule carries the business model and route to market, not just the product. Each belief becomes a claim we can test (hypothesis), with what would make us stop (stop condition) written down before the first sprint.</p></header>
+ <div class="vbar"><div class="seg" role="group" aria-label="Show"><button data-vf="all" aria-pressed="${f==='all'}">All ${V.length}</button><button data-vf="live" aria-pressed="${f==='live'}">On the board ${n('live')}</button><button data-vf="cand" aria-pressed="${f==='cand'}">Candidates ${n('cand')}</button><button data-vf="off" aria-pressed="${f==='off'}">Off the board ${n('off')}</button></div>
+ ${canWrite?'<button class="btn am" data-newdec="">Log a decision</button>':''}</div>
+ <div class="vlist">${list.map(vCard).join('')||'<div class="empty">No ventures in this view.</div>'}</div></section>`;
+}
+function vCard(v){
+ const C=claimsOf(v._id),done=C.filter(c=>c.status==='held'||c.status==='broke').length,sp=sprint();
+ const st=STAGES[SIDX[v.stage]||0];const off=OFFBOARD.has(v.status);
+ const rows=C.map(c=>{const w=c.weeks?`${c.weeks[0]}–${c.weeks[1]}`:'';const dt=c.weeks&&sp?`${fmt(wkDate(c.weeks[0]))} to ${fmt(addDays(wkDate(c.weeks[1]),6))}`:'';
+  const sel=canWrite?`<select data-claim="${esc(c._id)}" aria-label="Status of ${esc(c.name)}">${Object.entries(CLAIM_ST).map(([k,l])=>`<option value="${k}" ${c.status===k?'selected':''}>${l}</option>`).join('')}</select>`:`<span class="st st-${esc(c.status||'untested')}">${esc(CLAIM_ST[c.status]||'To test')}</span>`;
+  const cost=c.cost?` <span class="note">· about EUR ${esc(c.cost[0])}k to ${esc(c.cost[1])}k</span>`:'';
+  return `<tr><td><b style="color:var(--ink);font-weight:600">${esc(c.name)}</b>${c.gate?'<span class="gate">decision first</span>':''}<div class="note">Holds if: ${esc(c.proves||'')}${cost}</div>${c.result?`<div class="note" style="color:var(--teal-d)">Result: ${esc(c.result)}</div>`:''}</td><td class="stop">${esc(c.kills||'—')}</td><td class="wk" title="${esc(dt)}">${esc(w)}</td><td>${sel}</td></tr>`;}).join('');
+ const lad=LADDER.map((l,i)=>`<div class="rung ${i<(v.ladderNow??0)?'done':i===(v.ladderNow??0)?'now':''} ${i>=2?'case':''}"><b>Step ${i+1}${i>=2?' · may need a case':''}</b>${esc(l)}</div>`).join('');
+ const dl=decs().filter(d=>d.venture===v._id).slice(0,5);
+ return `<details class="ven ${v.status==='proposed'||v.status==='staged'||v.status==='candidate'?'prop':''} ${off?'off':''}" id="ven-${esc(v._id)}">
+ <summary><div><div class="hd"><span class="code">${esc(v.code||'')}</span><h3>${esc(v.name)}</h3></div>
+  <div class="hd" style="margin-top:6px"><span class="pill tf">${esc(st.n)}</span><span class="pill ${off?'k':v.status==='active'?'t':'d'}">${esc(STATUS[v.status]||v.status)}</span>${v.seeded&&v.status!=='seeded'?'<span class="pill t">Seeded</span>':''}${v.engine?`<span class="pill">${esc(v.engine)} engine</span>`:''}${v.distance?`<span class="pill d">${esc(v.distance)}</span>`:''}${C.length?`<span class="pill">${done} of ${C.length} claims tested</span>`:''}</div></div>
+  <span class="tw" aria-hidden="true">›</span><p class="what">${esc(v.what||'')}</p></summary>
+ <div class="vb">
+  ${v.statusNote?`<div class="fmsg ok">${esc(v.statusNote)}</div>`:''}
+  <div class="bc"><div class="bel"><div class="lab">What we believe that most don't (belief)</div><p>${esc(v.belief||'')}</p></div><div class="crx"><div class="lab">The riskiest claim (crux)</div><p>${esc(v.crux||'')}</p></div></div>
+  <div class="cols"><div><h4>Opportunity<span class="cert">certainty ${esc(v.oppC||'?')}</span></h4><p>${esc(v.opp||'')}</p></div><div><h4>What it takes<span class="cert">certainty ${esc(v.feasC||'?')}</span></h4><p>${esc(v.feas||'')}</p></div><div><h4>Route to market</h4><p>${esc(v.gtm||'')}</p></div></div>
+  ${v.risk?`<div><h4>Main risk</h4><p style="margin:0;font-size:13.5px">${esc(v.risk)}</p></div>`:''}
+  <div><h4>Testable claims (hypotheses) ${sp?`<span class="note">· weeks of ${esc(sp.label)}, from ${esc(fmt(sp.start,true))}</span>`:''}</h4>
+   ${C.length?`<div class="scroll"><table class="cl"><thead><tr><th>Claim and what makes it hold</th><th>Stop condition</th><th>Weeks</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">No testable claims written yet. They go in before the first sprint.</div>'}</div>
+  <div><h4>Investment ladder</h4><div class="lad">${lad}</div>${v.ladderPlan&&v.ladderPlan.length?`<div class="scroll" style="margin-top:10px"><table class="cl"><thead><tr><th>Step</th><th>What it would be</th><th>Rousselot sells</th><th>Rough cost to get there</th></tr></thead><tbody>${v.ladderPlan.map(x=>`<tr${x.now?' style="background:var(--teal-t)"':''}><td class="wk"><b style="color:var(--ink)">${esc(x.step)}</b>${x.now?'<br>now':''}${x.ceiling?'<br><span class="gate">2027 ceiling</span>':''}</td><td>${esc(x.what)}</td><td>${esc(x.sells)}</td><td class="wk">${esc(x.cost)}</td></tr>`).join('')}</tbody></table></div>${v.ladderNote?`<p class="lad-n">${esc(v.ladderNote)}</p>`:''}`:''}<p class="lad-n">${v.ladderNext?`Next step: ${esc(v.ladderNext)}. `:''}Steps within Limineer's fee need no decision; <b>lab time or trials come to the RBB Board as a case.</b>${v.assetsNeed?` Missing assets: ${esc(v.assetsNeed)}.`:''}</p></div>
+  <div><h4>Decisions on this venture</h4>${dl.length?`<ul class="vlog">${dl.map(d=>`<li><b style="color:var(--ink)">${esc(fmt(d.date,true))}</b> · ${esc(DT[d.type]?DT[d.type].n:d.type)} · ${esc(d.by||'')}${d.status==='proposed'?' (proposed)':''}: ${esc(d.why||'')}</li>`).join('')}</ul>`:'<p class="note" style="margin:0">None logged yet.</p>'}</div>
+  <div class="vacts">${canWrite?`<button class="btn am sm" data-newdec="${esc(v._id)}">Log a decision on this venture</button>`:''}${v.areas&&v.areas.length?`<span class="note">Research areas: ${esc(v.areas.join(', '))} · <a href="https://rsltq48arearesearchdashstaging.vercel.app/#overview" target="_blank" rel="noopener">open in the Eight Scans</a></span>`:''}</div>
+ </div></details>`;
+}
+
+const lensOf=s=>s.lens||(s.venture?'venture':s.area?'area':'watch');
+const EFF={belief:'Changes a belief',crux:'Bears on the crux',area:'Shift in the area',space:'New space to watch',competitor:'Competitor move',rule:'Rule or deadline'};
+const lensPill=s=>{const l=lensOf(s);return l==='venture'?`<span class="pill tf">${esc(vName(s.venture)||'Live venture')}</span>`:l==='area'?`<span class="pill t">${esc(s.area||'Area')}</span>`:`<span class="pill d">Under watch${s.area?' · '+esc(s.area):''}</span>`;};
+function vWatch(){
+ const all=Object.values(S.signals).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const L=mwLens,St=mwStatus;
+ const list=all.filter(s=>(L==='all'||lensOf(s)===L)&&(St==='all'||s.status===St||(St==='new'&&!s.status)));
+ const cnt=k=>all.filter(s=>(k==='all'||lensOf(s)===k)&&(St==='all'||s.status===St)).length;
+ const W=Object.values(S.watch).sort((a,b)=>(a.order??99)-(b.order??99));
+ return `<section class="view" id="v-watch" hidden><header><div class="eyebrow">Watches the market</div><h1 class="h1">What moved around the ventures, their areas and the spaces we haven't taken on</h1>
+ <p class="lede">The weekly research sweep files signals here. Each is read, followed up with a note, or dismissed. Anything that changes a belief or a crux goes to that venture's next weekly check-in. The full area research stays in the Eight Scans.</p></header>
+ <div class="mw-bar"><div class="seg" role="group" aria-label="Lens"><button data-mwl="all" aria-pressed="${L==='all'}">All ${cnt('all')}</button><button data-mwl="venture" aria-pressed="${L==='venture'}">Live ventures ${cnt('venture')}</button><button data-mwl="area" aria-pressed="${L==='area'}">Their areas ${cnt('area')}</button><button data-mwl="watch" aria-pressed="${L==='watch'}">Areas under watch ${cnt('watch')}</button></div>
+ <div class="seg" role="group" aria-label="Status"><button data-mws="new" aria-pressed="${St==='new'}">New</button><button data-mws="follow-up" aria-pressed="${St==='follow-up'}">Following up</button><button data-mws="all" aria-pressed="${St==='all'}">Everything</button></div></div>
+ <div class="feed">${list.map(sigCard).join('')||`<div class="empty">Nothing ${St==='new'?'new ':''}in this view. ${St==='new'?'Switch to Everything to see signals already read.':''}</div>`}</div>
+ <div class="sec"><h2>Areas under watch</h2><p class="sub">Spaces from the research that are not ventures yet. Each carries the trigger that would bring it onto the board, so the next ventures are picked early.</p>
+ <div class="watch">${W.map(w=>`<div class="card wa"><h3>${esc(w.code)} · ${esc(w.name)}</h3><ul>${(w.spaces||[]).map(x=>`<li><b>${esc(x.name)}</b> <span class="note">· ${esc(x.call||'')}</span>${x.trigger?`<span class="tr">Comes on the board if: ${esc(x.trigger)}</span>`:''}</li>`).join('')}</ul></div>`).join('')||'<div class="empty">No areas under watch.</div>'}</div></div></section>`;
+}
+function sigCard(s){
+ const id=s._id,k='s:'+id;
+ const src=(s.sources||[]).filter(x=>safeUrl(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('');
+ const acts=canWrite&&s.status!=='dismissed'?`<textarea data-notes="${esc(k)}" placeholder="Note for the venture team (needed to follow up)" aria-label="Note">${esc(drafts[k]??'')}</textarea><div class="acts">${s.status!=='read'?`<button class="btn p sm" data-sread="${esc(id)}">Mark read</button>`:''}<button class="btn sm" data-sfollow="${esc(id)}">Follow up</button><button class="btn sm" data-sdismiss="${esc(id)}">Dismiss</button></div>`:'';
+ return `<article class="sig ${s.status==='new'?'new':''}" id="sig-${esc(id)}"><div class="top">${lensPill(s)}${s.effect?`<span class="pill ${s.effect==='crux'||s.effect==='belief'?'a':''}">${esc(EFF[s.effect]||s.effect)}</span>`:''}${s.status&&s.status!=='new'?`<span class="pill d">${esc(s.status==='follow-up'?'Following up':s.status==='read'?'Read':'Dismissed')}</span>`:''}<span class="when">${esc(fmt(s.date,true))}</span></div>
+ <h3>${esc(s.headline)}</h3><div class="body">${clean(s.html)}</div>${s.sowhat?`<div class="so"><b>For the venture:</b> ${esc(s.sowhat)}</div>`:''}${src?`<div class="srcs">${src}</div>`:''}${s.notes?`<div class="notes">Note: ${esc(s.notes)}</div>`:''}${acts}</article>`;
+}
+
+function vLog(){
+ const D=decs();
+ const rows=D.map(d=>{const t=DT[d.type],b=isBoardType(d.type,S.ventures[d.venture]);return `<tr><td class="d">${esc(fmt(d.date,true))}</td><td>${d.venture?esc(vName(d.venture)||d.venture):esc(d.subject||'Portfolio')}</td><td><span class="ty ${b?'board':''}">${esc(t?t.n:d.type)}</span>${d.status==='proposed'?'<span class="prp">proposed</span>':''}${d.amount?` <span class="amt">EUR ${esc(d.amount)}k</span>`:''}${d.route?` <span class="amt">${esc(d.route)}</span>`:''}</td><td>${esc(d.by||'')}</td><td class="why">${esc(d.why||'')}</td></tr>`;}).join('');
+ return `<section class="view" id="v-log" hidden><header><div class="eyebrow amb">Where it's decided</div><h1 class="h1">The decision log</h1>
+ <p class="lede">Every acceptance, pause, park, kill and spend case, with who decided and why. It is the proof of discipline when spend is reviewed, open to the board and the sponsor.</p></header>
+ <div class="rules"><div class="rule t"><b>Between boards</b>The Head of RBB accepts ideas into discovery, runs development within Limineer's fee, and can pause a venture at any time; she stops it if a stop condition is hit.</div>
+ <div class="rule a"><b>At the RBB Board</b>Only the board parks or kills a venture, moves it past discovery, or decides a spend case beyond the fee (lab time, trials, an outside asset).</div>
+ <div class="rule k"><b>By exception</b>Equity, joint ventures, acquisitions and spend cases above [EUR 100k] go to Jeroen and Darling. Every gate has four outcomes: continue, keep exploring, park, kill.</div></div>
+ <div class="vbar">${canWrite?'<button class="btn am" data-newdec="">Log a decision</button>':''}<span class="note">${D.length} entries. Proposed entries are recommendations waiting for a decision; they don't move the board.</span></div>
+ <div class="ledger scroll">${D.length?`<table><thead><tr><th>Date</th><th>Venture or subject</th><th>Decision</th><th>By</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="padding:14px 0;margin:0">No decisions logged yet.</p>'}</div></section>`;
+}
+
+function vIntake(){
+ const t=todayISO(),Q=Object.values(S.intake).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const open=Q.filter(i=>i.status!=='answered'),done=Q.filter(i=>i.status==='answered').reverse();
+ const item=i=>{const due=addDays(i.date,30),left=daysBetween(t,due);return `<div class="qi"><div class="top"><span class="pill t">${esc(i.test||'Test not named')}</span><h3>${esc(i.short||'Untitled idea')}</h3>${i.status!=='answered'?`<span class="clock ${left<0?'late':''}">${left<0?`${-left} days late`:`${left} days left`}</span>`:`<span class="pill ${i.answer==='discovery'?'tf':'d'}">${esc(ANS[i.answer]||i.answer)}</span>`}</div>
+ <dl><dt>The shift (liminal space)</dt><dd>${esc(i.shift)}</dd><dt>The belief</dt><dd>${esc(i.belief)}</dd>${i.idea?`<dt>The idea</dt><dd>${esc(i.idea)}</dd>`:''}<dt>Idea owner</dt><dd>${esc(i.owner)} · sent ${esc(fmt(i.date,true))}</dd>${i.reason?`<dt>Answer</dt><dd>${esc(i.reason)} (${esc(fmt(i.answeredAt,true))})</dd>`:''}</dl>
+ ${canWrite&&i.status!=='answered'?`<div class="ans"><input data-notes="i:${esc(i._id)}" placeholder="The reason, sent back with the answer" aria-label="Reason" value="${esc(drafts['i:'+i._id]??'')}"><button class="btn p sm" data-ians="${esc(i._id)}" data-a="discovery">Into discovery</button><button class="btn sm" data-ians="${esc(i._id)}" data-a="core">Back to the core</button><button class="btn sm" data-ians="${esc(i._id)}" data-a="parked">Parked</button><button class="btn sm" data-ians="${esc(i._id)}" data-a="notnow">Not now</button></div>`:''}</div>`;};
+ return `<section class="view" id="v-intake" hidden><header><div class="eyebrow">Intake (origination)</div><h1 class="h1">Any idea, any time, on one page. Every form gets an answer within 30 days.</h1>
+ <p class="lede">Start from the shift you see and what you believe about it; the idea is optional. It then needs to pass one test. The answer is into discovery, back to the core business, parked, or not now, always with the reason. Idea owners keep the credit.</p></header>
+ <div class="g2"><div>
+  <h2 style="font-size:19px;margin-bottom:10px">Waiting for an answer <span class="br">· ${open.length}</span></h2>
+  <div class="q">${open.map(item).join('')||'<div class="empty">No forms waiting. New ones appear here with their 30-day clock.</div>'}</div>
+  ${done.length?`<h2 style="font-size:19px;margin:26px 0 10px">Answered <span class="br">· ${done.length}</span></h2><div class="q">${done.map(item).join('')}</div>`:''}
+ </div>
+ <div class="card"><h2 style="font-size:19px;margin-bottom:4px">The one-page form</h2><p class="note" style="margin:0 0 12px">For anyone in Rousselot: a scientist, an applications lab, someone passing on a customer request.</p>
+ ${canWrite?`<form class="f" id="fIn">
+  <div class="fl"><label for="iShort">A short name for it</label><input id="iShort" required maxlength="80"></div>
+  <div class="fl"><label for="iShift">The shift we see <small>(liminal space)</small></label><textarea id="iShift" required placeholder="What is changing in the market, the rules or the science"></textarea></div>
+  <div class="fl"><label for="iBelief">What we believe that most don't <small>(belief)</small></label><textarea id="iBelief" required placeholder="We believe … even though most believe …"></textarea></div>
+  <div class="fl"><label for="iIdea">The idea, if there is one yet <small>(optional)</small></label><textarea id="iIdea"></textarea></div>
+  <fieldset class="fl" style="border:0;padding:0;margin:0"><legend style="font:600 13px var(--disp);color:var(--ink);margin-bottom:6px">Which test it passes</legend><div class="tests3">
+   <label><input type="radio" name="iTest" value="Different regulation" required>Different regulation or value proposition (healthy to diseased, food to device)</label>
+   <label><input type="radio" name="iTest" value="Production step the plants can't run">A production step the core plants can't run</label>
+   <label><input type="radio" name="iTest" value="Different business model">A different business model (selling blends, services, proof)</label></div></fieldset>
+  <div class="fl"><label for="iOwner">Idea owner</label><input id="iOwner" required></div>
+  <div class="acts"><button class="btn p" type="submit">Send the form</button></div></form>`:'<div class="empty">You need edit access to send a form here. Ask the Head of RBB.</div>'}</div></div></section>`;
+}
+const ANS={discovery:'Into discovery',core:'Back to the core',parked:'Parked',notnow:'Not now'};
+
+function vRhythm(){
+ const ms=(M().milestones||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)),t=todayISO();
+ const sp=sprint();const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const span=(a,b,cls,txt,ttl,r)=>`<div class="bar ${cls}" style="grid-row:${r||2};grid-column:${a+2}/${b+3}" title="${esc(ttl||txt)}">${esc(txt)}</div>`;
+ let spBar='';if(sp&&sp.start){const s=pd(sp.start),e=pd(addDays(sp.start,sp.weeks*7-1));if(s.getFullYear()===2027){spBar=span(s.getMonth(),Math.min(11,e.getMonth()),'sp',`${sp.label}: ${fmt(sp.start)} to ${fmt(e)}`,'',3);}}
+ const boards=(M().boards||[]).map(b=>`<div class="bd" style="grid-row:4;grid-column:${b.month+2}/${b.month+3}" title="${esc(b.label+' · '+b.when)}">B${esc(b.n)}</div>`).join('');
+ return `<section class="view" id="v-rhythm" hidden><header><div class="eyebrow">The operating rhythm</div><h1 class="h1">Fast where learning happens, slow where money moves</h1>
+ <p class="lede">Five beats, from the weekly venture check-in to the yearly charter review. Shifts in who leads happen when their marker is met, and follow the PB Leiner close, not the calendar.</p></header>
+ <div class="sec" style="margin-top:0"><h2>Before January</h2><p class="sub">Planned dates; they count as confirmed only once they are in the diary.</p>
+ <ul class="ms">${ms.map(x=>`<li class="${x.date<t?'done':''}"><b>${esc(fmt(x.date,true))}</b>${esc(x.label)}<div class="note">${x.status==='confirmed'?'Confirmed':'Planned'}</div></li>`).join('')}</ul></div>
+ <div class="sec"><h2>2027 at a glance</h2><p class="sub">The expected case, with the close in February. If it slips to the end of Q1, every phase moves with it.</p>
+ <div class="yr"><div class="yrg"><div></div>${mo.map(m=>`<div class="mh">${m}</div>`).join('')}
+  <div class="rl" style="grid-row:2">Who leads</div>${span(0,0,'','Limineer interim','Limineer interim lead')}${span(1,3,'l2','Side by side','Limineer runs the ventures and drafts board papers; Kathleen takes the board')}${span(4,8,'l3','Kathleen leads','Limineer continues to run and staff ventures')}${span(9,11,'l4','Co-managing','Kathleen runs the portfolio; Limineer keeps helping run and staff ventures')}
+  <div class="rl" style="grid-row:3">Sprints</div>${spBar||`<div class="note" style="grid-row:3;grid-column:2/14">Sprint dates not set.</div>`}
+  <div class="rl" style="grid-row:4">RBB Board</div>${boards}
+  <div class="rl" style="grid-row:5">Markers</div><div class="mk" style="grid-row:5;grid-column:2/4">Kathleen full time and onboarded</div><div class="mk" style="grid-row:5;grid-column:5/7">Kathleen has presented a board</div><div class="mk" style="grid-row:5;grid-column:13/14">2028 role set</div>
+ </div></div>
+ <p class="note">Sprint 1 is set at ${sp?esc(sp.weeks):'?'} weeks in the sprint pipeline; the playbook suggests sprint reviews about every six weeks. Settle one cadence before 11 January.</p></div>
+ <div class="sec"><h2>The five beats</h2><div class="scroll"><table class="beats"><thead><tr><th>How often</th><th>Moment</th><th>Who is in the room</th><th>What comes out</th></tr></thead><tbody>
+  <tr><td>Weekly</td><td>Venture check-in, [30 minutes] per venture</td><td>Venture team, light venture lead, Head of RBB</td><td>What we learned against each belief, the next test, what blocks us. This page's claim statuses and new signals are its agenda.</td></tr>
+  <tr><td>Every 6 weeks</td><td>Sprint review and plan, [half a day]</td><td>Venture teams, hybrid pool, Head of RBB; sponsor when useful</td><td>Evidence against each testable claim, checked against the stop conditions; sprint summary in the decision log.</td></tr>
+  <tr><td>Monthly</td><td>Sponsor check-in, [1 hour]</td><td>Head of RBB, sponsor; finance partner for spend</td><td>This dashboard refreshed; intake clock; spend cases readied for the board.</td></tr>
+  <tr class="bd"><td>Quarterly</td><td>RBB Board, 90 minutes, papers out [one week] before</td><td>Sponsor (chair), finance partner, commercial seat once defined; Head of RBB presents; Limineer attends</td><td>Gate outcomes and spend cases, with reasons, in the log. Portfolio fit with the two engines.</td></tr>
+  <tr class="bd"><td>Yearly</td><td>Charter review, at the December board</td><td>RBB Board; Jeroen only if the charter changes</td><td>Reviewed charter and next year's plan; Limineer's 2028 role.</td></tr>
+ </tbody></table></div><p class="note">[Brackets] are suggestions from the governance draft, pending the charter.</p></div></section>`;
+}
+
+
+/* ---------- capsule scoring ---------- */
+const CRIT=[
+ {g:'The five venture tests',k:'big',n:'Big enough',h:'Is there enough money in it?'},
+ {g:'The five venture tests',k:'win',n:'Right to win',h:'Does Rousselot have something rivals don’t?'},
+ {g:'The five venture tests',k:'build',n:'Needs building',h:'Would the current business struggle to do it alone? 5 = clearly needs its own team or model'},
+ {g:'The five venture tests',k:'test',n:'Testable now',h:'Can sprint 1 test the crux with what we have?'},
+ {g:'The five venture tests',k:'clear',n:'Clear to start',h:'Is anything blocking us in January (permission, NDA, data)? 5 = nothing'},
+ {g:'The four unknowns',k:'opp',n:'Opportunity',h:'How strong is the evidence that the prize is real?'},
+ {g:'The four unknowns',k:'feas',n:'Feasibility',h:'Can Rousselot make and deliver it?'},
+ {g:'The four unknowns',k:'gtm',n:'Route to market',h:'Is there a reachable first buyer and channel?'},
+ {g:'The four unknowns',k:'risk',n:'Risk',h:'5 = the main risks are known and containable'},
+ {g:'Fit and cost',k:'fit',n:'Fit with the two engines',h:'Does it fit the portfolio and the engine it belongs to?'},
+ {g:'Fit and cost',k:'spend',n:'Sprint 1 outside spend',h:'5 = under EUR 25k; 4 = 25 to 45k; 3 = 45 to 70k or not costed; 2 = 70 to 100k; 1 = more'},
+ {g:'Fit and cost',k:'step',n:'Cost of the entry step',h:'5 = step 1 or 2, or a service on what exists; 3 = step 3; 1 = step 4 or 5'}];
+const PRESETS={
+ balanced:{n:'Balanced',w:{big:1,win:1,build:1,test:1,clear:1,opp:1,feas:1,gtm:1,risk:1,fit:.5,spend:.5,step:.5}},
+ venture:{n:'Venture potential',w:{big:2,win:2,build:2,test:.5,clear:.5,opp:1.5,feas:.5,gtm:1,risk:.5,fit:1,spend:0,step:0}},
+ fast:{n:'Fast start',w:{big:.5,win:1,build:.5,test:2,clear:2,opp:.5,feas:1.5,gtm:1,risk:1,fit:.5,spend:1.5,step:1}}};
+const TRI={venture:'Venture',core:'Closer to the core',park:'Park'};
+const CONF=()=>S.scoring.config||{};
+const triOf=id=>(S.triage[id]&&S.triage[id].call)||(S.suggest[id]&&S.suggest[id].triage)||'venture';
+const scoredIds=()=>Object.keys(S.suggest).filter(id=>triOf(id)==='venture').sort((a,b)=>((S.ventures[a]||{}).order??99)-((S.ventures[b]||{}).order??99));
+const allSugIds=()=>Object.keys(S.suggest).sort((a,b)=>((S.ventures[a]||{}).order??99)-((S.ventures[b]||{}).order??99));
+const myBallot=()=>UID?S.ballots[UID]:null;
+const submitted=()=>!!(myBallot()&&myBallot().submittedAt);
+function weights(){if(!W){const a=CONF().agreed;W={...(a&&a.w?a.w:PRESETS.balanced.w)};}return W;}
+function crit(id,k,b){ // value for capsule id, criterion k, basis b
+ if(b==='claude'){const x=S.suggest[id]&&S.suggest[id].scores&&S.suggest[id].scores[k];return x?x.s:null;}
+ if(b==='mine')return (myDraft[id]||{})[k]??null;
+ const bs=Object.values(S.ballots).filter(x=>x.submittedAt&&(b==='all'||x.group===(b==='limineer'?'Limineer':'Rousselot')));
+ const v=bs.map(x=>x.scores&&x.scores[id]&&x.scores[id][k]).filter(n=>typeof n==='number');return v.length?v.reduce((a,c)=>a+c,0)/v.length:null;}
+function total(id,b){const w=weights();let num=0,den=0;CRIT.forEach(c=>{const v=crit(id,c.k,b),wt=+w[c.k]||0;if(v!=null&&wt>0){num+=wt*v;den+=wt;}});return den?Math.round((num/den-1)/4*100):null;}
+function spreadOf(id,k){const v=Object.values(S.ballots).filter(x=>x.submittedAt).map(x=>x.scores&&x.scores[id]&&x.scores[id][k]).filter(n=>typeof n==='number');return v.length>1?Math.max(...v)-Math.min(...v):0;}
+function capDetail(id,o){o=o||{};const v=S.ventures[id]||{},g=S.suggest[id]||{},C=claimsOf(id),cc=x=>x?`<span class="cert">certainty ${esc(x)}</span>`:'';
+ const box=(l,t)=>t?`<div class="cap-box"><span class="lab">${l}</span>${esc(t)}</div>`:'';
+ const kv=(l,t,c)=>t?`<p><b>${l}${c||''}:</b> ${esc(t)}</p>`:'';
+ const sc=o.noScores?'':CRIT.map(c=>{const x=g.scores&&g.scores[c.k];return x?`<tr><td class="s">${esc(x.s)}</td><td class="k">${esc(c.n)}</td><td>${esc(x.why||'')}</td></tr>`:'';}).join('');
+ const tests=C.map(c=>`<li><b>${esc(c.name)}</b>${c.gate?' <span class="gate">decision first</span>':''}${c.weeks?` <span class="note">· weeks ${esc(c.weeks[0])}–${esc(c.weeks[1])}</span>`:''}${c.cost?` <span class="note">· about EUR ${esc(c.cost[0])}k to ${esc(c.cost[1])}k</span>`:''}<br>Holds if: ${esc(c.proves||'')}${c.kills?`<br>Stops if: ${esc(c.kills)}`:''}</li>`).join('');
+ return `<div class="cap">${v.statusNote?`<div class="fmsg ok" style="margin:0 0 10px">${esc(v.statusNote)}</div>`:''}
+ ${v.what?`<p class="cap-what">${esc(v.what)}</p>`:''}
+ ${(v.belief||v.crux)?`<div class="cap-bc">${box('Contrarian belief',v.belief)}${box('Crux',v.crux)}</div>`:''}
+ <div class="cap-g">${kv('Opportunity',v.opp,cc(v.oppC))}${kv('Feasibility',v.feas,cc(v.feasC))}${kv('Route to market',v.gtm)}${kv('Risk',v.risk)}${kv('Distance from the core',v.distance)}${kv('Engine',v.engine)}${v.assetsNeed?kv('Assets we still need',v.assetsNeed):''}${v.ladderNext?kv('Next rung',v.ladderNext):''}</div>
+ ${g.triageWhy&&!o.noTri?`<p class="note" style="margin:0 0 6px"><b style="color:var(--ink)">Triage:</b> Claude suggests ${esc(TRI[g.triage]||'')}. ${esc(g.triageWhy)}</p>`:''}
+ ${tests?`<h4>Tests for the first sprint (${C.length})</h4><ol class="cap-t">${tests}</ol>`:''}
+ ${sc?`<h4>Claude's suggested scores and why</h4><div class="scroll"><table class="cap-s"><tbody>${sc}</tbody></table></div>`:''}
+ ${S.ventures[id]?`<div class="cap-acts"><button class="btn sm" data-go="ventures" data-anchor="ven-${esc(id)}">Open on the Ventures tab</button></div>`:''}</div>`;}
+/* ---------- January plan ---------- */
+const PLAN_RULES=[['w1',/^(decide|settle|name the people|ask darling|confirm with the biomedical)/i],['w6',/renal|kidney|oxalate/i],['w5',/palatab|dog dose|two-bowl/i],['w4',/stabilit|survive|shelf-life|peptide profile/i],['w2',/claim|regulator|feed rules|patent|label|gdpr|medical device|filing/i],['w9',/inventory|survey|register|data backbone|ownership/i],['w7',/cost per|unit cost|price the|pricing|commercial model/i],['pilot',/pilot|fake door|reorder|concierge|mock/i],['w3',/lab|prototype|bench|reference|formulat|recipe/i],['w8',/conversation|calls|show |offer|pitch|buyer|partner|platform|customers/i]];
+const PLAN_EXTRA={pilot:{name:'Demand pilots and fake doors',order:8.5,owner:''},other:{name:'Other venture-specific work',order:99,owner:''}};
+let planLocal=null;
+const PLAN=()=>planLocal||S.scoring.plan||{};
+function planCands(){const ids=new Set([...allSugIds(),...Object.values(S.claims).map(c=>c.venture)]);return [...ids].filter(id=>S.ventures[id]&&!['killed','parked','core'].includes(S.ventures[id].status)).sort((a,b)=>((S.ventures[a]||{}).order??99)-((S.ventures[b]||{}).order??99));}
+function planSel(){const P=PLAN();const sel=P.sel?new Set(Object.keys(P.sel).filter(k=>P.sel[k])):new Set(scoredIds());const bun=new Set(Object.keys(P.bun||{}).filter(k=>P.bun[k]));const via=new Set();bundles().forEach(bd=>{if(bun.has(bd._id))(bd.members||[]).forEach(m=>{if(!sel.has(m))via.add(m);});});return {sel,bun,via,all:new Set([...sel,...via])};}
+function planSave(patch){const P={...PLAN(),...patch,at:new Date().toISOString(),by:UID||''};planLocal=P;render();if(db&&canWrite){clearTimeout(planSave.t);planSave.t=setTimeout(()=>db.doc('scoring/plan').set(P).then(()=>{planLocal=null;}).catch(()=>toast('The plan selection did not save; it stays on this page.')),500);}}
+function taskOf(c){const st=Object.values(S.work).filter(w=>w.kind==='stream'&&(w.claims||[]).includes(c._id)).sort((a,b)=>(a.order??99)-(b.order??99))[0];if(st)return {k:st._id,auto:false};const t=(c.name||'')+' '+(c.proves||'');for(const [k,re] of PLAN_RULES){if(re.test(t)&&(S.work[k]||PLAN_EXTRA[k]))return {k,auto:true};}return {k:'other',auto:true};}
+function planHTML(){
+ const P=PLAN(),{sel,bun,via,all}=planSel(),sp=sprint()||{weeks:13},NW=sp.weeks||13,cap=+(P.cap??12),budget=+(P.budget??100);
+ const cands=planCands(),f=n=>Math.round(n*10)/10;
+ const chip=id=>{const v=S.ventures[id]||{},on=sel.has(id),vi=via.has(id),t=S.suggest[id]?total(id,'claude'):null,tr=S.suggest[id]?triOf(id):null;
+  return `<label class="${on?'on':vi?'on via':''}" title="${vi?'Included through a selected bundle':''}${tr&&tr!=='venture'?' Triaged '+esc(TRI[tr]):''}"><input type="checkbox" data-plsel="${esc(id)}" ${on||vi?'checked':''} ${vi&&!on?'disabled':''}>${esc(v.short||v.name||id)}${t!=null?` <span class="sc">${t}</span>`:''}${tr&&tr!=='venture'?' <span class="sc">'+esc(TRI[tr].toLowerCase())+'</span>':''}</label>`;};
+ const bchip=bd=>`<label class="${bun.has(bd._id)?'bon':''}"><input type="checkbox" data-plbun="${esc(bd._id)}" ${bun.has(bd._id)?'checked':''}>${esc(bd.name)} <span class="sc">${(bd.members||[]).map(m=>esc((S.ventures[m]||{}).short||m)).join(' + ')}</span></label>`;
+ const pick=`<div class="pl-pick"><div class="pl-box"><h3>Capsules</h3><div class="pl-ch">${cands.map(chip).join('')}</div>
+  <div class="pl-ctl"><button class="btn sm" data-plpreset="ventures">Ventures from triage</button><button class="btn sm" data-plpreset="top">Top 5 by score</button><button class="btn sm" data-plpreset="none">Clear</button></div></div>
+  <div class="pl-box"><h3>Bundles</h3><div class="pl-ch">${bundles().map(bchip).join('')||'<span class="note">No bundles yet.</span>'}</div>
+  <p class="note" style="margin:8px 0 0">A bundle pulls in all its members; dashed chips are included through a bundle.</p>
+  <div class="pl-ctl"><label>Tests the team can run at once <input type="number" min="1" max="60" data-plcap value="${cap}"></label><label>Sprint 1 outside budget, EUR k <input type="number" min="0" max="2000" step="10" data-plbudget value="${budget}"></label></div></div></div>
+  <p class="note" style="margin:-6px 0 14px">A preliminary selection to test the load, not a decision. ${'It saves in this browser; use Data, then Export to share it.'}${P.at&&!planLocal?` Last changed ${esc(fmt(P.at.slice(0,10),true))}${P.by&&NAMES[P.by]?' by '+esc(NAMES[P.by]):''}.`:''}</p>`;
+ if(!all.size)return pick+'<div class="empty">Pick at least one capsule or bundle to see the plan.</div>';
+ const C=Object.values(S.claims).filter(c=>all.has(c.venture)&&c.status!=='held'&&c.status!=='broke').map(c=>({...c,task:taskOf(c)}));
+ const groups={};C.forEach(c=>{(groups[c.task.k]=groups[c.task.k]||[]).push(c);});
+ const meta=k=>S.work[k]||PLAN_EXTRA[k]||{name:k,order:99};
+ const order=Object.keys(groups).sort((a,b)=>(meta(a).order??99)-(meta(b).order??99));
+ const wk=c=>c.weeks||[1,NW];
+ const load=Array.from({length:NW},(_,i)=>C.filter(c=>wk(c)[0]<=i+1&&wk(c)[1]>=i+1).length);
+ const peak=Math.max(...load),lo=C.reduce((a,c)=>a+(c.cost?+c.cost[0]:0),0),hi=C.reduce((a,c)=>a+(c.cost?+c.cost[1]:0),0),unpriced=C.filter(c=>!c.cost).length;
+ const janW=[...Array(NW).keys()].map(i=>i+1).filter(w=>{const d=wkDate(w);return d&&d<'2027-02-01';});
+ const jan=C.filter(c=>wk(c)[0]<=Math.max(...janW,0));
+ const gates=C.filter(c=>c.gate);
+ const lab=Array.from({length:NW},(_,i)=>C.filter(c=>['w3','w4','w5'].includes(c.task.k)&&wk(c)[0]<=i+1&&wk(c)[1]>=i+1).length),labPeak=Math.max(...lab);
+ const streams=order.filter(k=>S.work[k]),noOwner=streams.filter(k=>!S.work[k].owner);
+ const shared=order.filter(k=>new Set(groups[k].map(c=>c.venture)).size>1);
+ const over=load.map((n,i)=>n>cap?i+1:0).filter(Boolean);
+ const issues=[];
+ if(over.length)issues.push(`${peak} tests run at once at the peak (weeks ${over[0]}–${over[over.length-1]}), against ${cap} the team can carry.`);
+ if(hi>budget)issues.push(`Outside spend could reach about EUR ${Math.round(hi)}k against a EUR ${budget}k budget${hi>=100?'; a spend case at EUR 100k or more goes to Jeroen and Darling':''}.`);
+ if(labPeak>3)issues.push(`The applications lab carries ${labPeak} tests at once at its peak: the shared slot is the bottleneck.`);
+ if(noOwner.length)issues.push(`${noOwner.length} of ${streams.length} workstream${streams.length===1?'':'s'} ${noOwner.length===1?'has':'have'} no owner yet (${noOwner.map(k=>esc(S.work[k].name)).join('; ')}).`);
+ if(gates.length>4)issues.push(`${gates.length} decisions have to land before their tests can start.`);
+ const sev=over.length||hi>budget*1.25?'over':issues.length?'tight':'fit';
+ const verdict=`<div class="pl-verdict ${sev}"><b>${sev==='over'?'Too much for one sprint as it stands':sev==='tight'?'Doable, but tight':'Fits the sprint'}.</b> ${all.size} capsules, ${C.length} open test${C.length===1?'':'s'} across ${order.length} kind${order.length===1?'':'s'} of work, ${shared.length} of them shared by two or more capsules.${issues.length?`<ul>${issues.map(i=>`<li>${i}</li>`).join('')}</ul>`:''}</div>`;
+ const kpi=`<div class="pl-kpi"><div><b>${C.length}</b><span>open tests in sprint 1</span></div><div><b>${jan.length}</b><span>start in January (weeks ${janW[0]||1}–${janW[janW.length-1]||3})</span></div><div><b>${peak}</b><span>tests at once at the peak</span></div><div><b>EUR ${f(lo)}–${f(hi)}k</b><span>outside spend${unpriced?`, ${unpriced} test${unpriced===1?'':'s'} not priced`:''}</span></div><div><b>${gates.length}</b><span>decisions first</span></div><div><b>${order.length}</b><span>kind${order.length===1?'':'s'} of work, ${shared.length} shared</span></div></div>`;
+ const head=`<tr><th class="l">Task</th>${Array.from({length:NW},(_,i)=>{const d=wkDate(i+1);return `<th class="${janW.includes(i+1)?'jan':''}" title="${d?esc(fmt(d)):''}">${i+1}</th>`;}).join('')}</tr>`;
+ const ldRow=`<tr class="ld"><td class="l"><b>Tests running</b> <span class="note">capacity ${cap}</span></td>${load.map((n,i)=>`<td class="wk ${janW.includes(i+1)?'jan':''} ${n>cap?'ov':n>cap*0.8?'hi':''}">${n||''}</td>`).join('')}</tr>`;
+ const bar=c=>Array.from({length:NW},(_,i)=>{const w=i+1,[a,b]=wk(c),inR=w>=a&&w<=b;return `<td class="wk ${janW.includes(w)?'jan':''}">${inR?`<i class="${c.gate?'g':''} ${w===a?'s':''} ${w===b?'e':''}"></i>`:''}</td>`;}).join('');
+ const rows=order.map(k=>{const m=meta(k),g=groups[k].sort((a,b)=>wk(a)[0]-wk(b)[0]);const vs=[...new Set(g.map(c=>(S.ventures[c.venture]||{}).short||c.venture))];
+  return `<tr class="ws"><td colspan="${NW+1}">${esc(m.name)}<span class="note">${g.length} test${g.length>1?'s':''} · ${vs.map(esc).join(', ')}${S.work[k]?` · owner: ${esc(S.work[k].owner||'not named')}`:''}</span></td></tr>`+g.map(c=>`<tr><td class="l"><span class="vc2">${esc((S.ventures[c.venture]||{}).code||'')}</span>${esc(c.name)}${c.gate?' <span class="gate">decision first</span>':''}${c.task.auto&&k!=='other'?' <span class="note" title="Not yet listed in this workstream on the Shared work tab; sorted by its wording">· sorted by wording</span>':''}</td>${bar(c)}</tr>`).join('');}).join('');
+ const janCards=order.map(k=>{const g=groups[k].filter(c=>jan.includes(c));if(!g.length)return '';const m=meta(k);const o=S.work[k]?S.work[k].owner:'';
+  return `<div class="c"><h4>${esc(m.name)}</h4><div class="own ${o?'':'no'}">${o?'Owner: '+esc(o):'No owner named yet'}</div><ul>${g.map(c=>`<li><b style="color:var(--ink);font-weight:600">${esc((S.ventures[c.venture]||{}).code||'')}</b> ${esc(c.name)}${c.gate?' (decision first)':''}</li>`).join('')}</ul></div>`;}).join('');
+ return pick+`<div class="sec" style="margin-top:4px"><h2>What has to happen in January, by task</h2><p class="sub">Everything that starts in the first ${janW.length||3} weeks of the sprint (from ${esc(fmt(sp.start||'2027-01-11'))}), grouped by the kind of work rather than by venture, so one owner can run each.</p><div class="pl-jan">${janCards}</div></div>
+ <details class="pl-more"><summary><span class="chev" aria-hidden="true"></span><b>Check the load and see the whole sprint</b> <span class="note">${sev==='over'?'too much as it stands':sev==='tight'?'doable, but tight':'fits'} · ${C.length} tests · peak ${peak} at once</span></summary>${verdict}${kpi}
+ <div class="sec"><h2>The whole sprint, by task</h2><p class="sub">Each bar is a test, by sprint week. Amber bars are decisions that must land first. The top row counts tests running each week against the capacity you set; shaded columns are January.</p><div class="scroll"><table class="gt"><thead>${head}</thead><tbody>${ldRow}${rows}</tbody></table></div>
+ <p class="note">Tests already marked held or broke drop out. Tests not yet listed in a Shared work workstream are sorted into one by their wording; move them on the Shared work tab to make it stick.</p></div></details>`;}
+function vScore(){
+ const ids=allSugIds(),sc=scoredIds();
+ const step=scStep;
+ const head=`<header><div class="eyebrow">Capsule scoring · for the 15 Dec decision</div><h1 class="h1">Sort the capsules, then score the ventures</h1>
+ <p class="lede">Triage first, so moves that belong to the core business are not scored as ventures. Then each person scores the ventures on their own, Limineer first and Rousselot after. The comparison opens once you have submitted, with live weights and the places where people disagree.</p></header>
+ <div class="seg sc-steps" role="group" aria-label="Step"><button data-scstep="triage" aria-pressed="${step==='triage'}">1 · Triage ${ids.length}</button><button data-scstep="score" aria-pressed="${step==='score'}">2 · My scores</button><button data-scstep="compare" aria-pressed="${step==='compare'}">3 · Compare and agree</button><button data-scstep="plan" aria-pressed="${step==='plan'}">4 · January plan</button></div>`;
+ if(!ids.length)return `<section class="view" id="v-score" hidden>${head}<div class="empty">No capsules to score yet.</div></section>`;
+ let body='';
+ if(step==='triage'){
+  const cnt=k=>ids.filter(id=>triOf(id)===k).length;
+  body=`<p class="sub" style="color:var(--grey);margin:0 0 12px">${cnt('venture')} venture · ${cnt('core')} closer to the core · ${cnt('park')} park. A call nobody has set yet follows Claude's suggestion. Only ventures go on to scoring.${canWrite?'':' You need edit access to change a call.'}</p>
+  <div class="tri">${ids.map(id=>{const v=S.ventures[id]||{},g=S.suggest[id]||{},t=S.triage[id],cur=triOf(id);
+   const seg=canWrite?`<div class="seg tri-seg" role="group" aria-label="Triage for ${esc(v.name||id)}">${Object.entries(TRI).map(([k,l])=>`<button class="${k==='venture'?'tv':k==='core'?'tc':'tp'}" data-tri="${esc(id)}" data-call="${k}" aria-pressed="${cur===k}">${esc(l)}</button>`).join('')}</div>`:`<span class="pill ${cur==='venture'?'tf':cur==='park'?'af':'k'}">${esc(TRI[cur])}</span>`;
+   return `<details class="tri-d" id="trd-${esc(id)}"><summary><div><span class="chev" aria-hidden="true"></span><span class="code" style="font:700 12px var(--disp);color:var(--teal)">${esc(v.code||'')}</span> <b>${esc(v.name||id)}</b>${v.seeded?' <span class="pill t">Seeded</span>':''}</div>
+   <div class="why"><span class="pill d">Claude: ${esc(TRI[g.triage]||'')}</span>${esc(g.triageWhy||'')}${t&&t.call?`<div class="note" style="margin-top:3px">Set to ${esc(TRI[t.call])} on ${esc(fmt(t.at,true))}</div>`:''}</div>${seg}</summary>${capDetail(id,{noTri:true})}</details>`;}).join('')}</div>`;
+ } else if(step==='plan'){body=planHTML();
+ } else if(step==='score'){
+  const n=sc.length*CRIT.length,done=sc.reduce((a,id)=>a+CRIT.filter(c=>(myDraft[id]||{})[c.k]!=null).length,0);
+  const me=UID?(NAMES[UID]||'you'):'';
+  if(!UID||!canWrite)body=`<div class="lock">${!UID?'Scoring needs you to be signed in to claude.ai, so your scores are saved as yours.':'You can view this page but not score: scoring needs Contributor or Editor access. Ask Chelcie to change your access in the Share menu.'}</div>`;
+  else body=`<div class="me"><span>Scoring as <b>${esc(me)}</b> with</span><div class="seg" role="group" aria-label="Group"><button data-grp="Limineer" aria-pressed="${myGroup==='Limineer'}">Limineer</button><button data-grp="Rousselot" aria-pressed="${myGroup==='Rousselot'}">Rousselot</button></div>
+   <span class="prog">${done} of ${n} scored</span><label><input type="checkbox" data-showsug ${showSug?'checked':''}> Show Claude's suggestions</label>
+   <button class="btn sm" data-fillsug>Fill blanks with Claude's</button><button class="btn sm" data-resetall="${resetArm?'1':''}" ${done||submitted()?'':'disabled'}>${resetArm?(submitted()?'Confirm: clear and withdraw':'Confirm: clear all my scores'):'Reset my scores'}</button><button class="btn p sm" data-submit ${done?'':'disabled'}>${submitted()?'Resubmit my scores':'Submit my scores'}</button></div>
+   <p class="note" style="margin:-4px 0 12px">Your scores save as a private draft as you go. Others' scores stay hidden on this page until you submit yours, and Claude's suggestions stay hidden unless you show them. This keeps everyone from anchoring on one view; it is a page setting, not a lock. ${submitted()?`You submitted on ${esc(fmt(myBallot().submittedAt,true))}.`:''}</p>
+   ${sc.map(id=>{const v=S.ventures[id]||{},g=S.suggest[id]||{},m=myDraft[id]||{},k=CRIT.filter(c=>m[c.k]!=null).length;let grp='';
+    const rows=CRIT.map(c=>{const head=c.g!==grp?(grp=c.g,`<tr class="grp"><td colspan="${showSug?3:2}">${esc(c.g)}</td></tr>`):'';const x=g.scores&&g.scores[c.k];
+     const cert=g.cert&&g.cert[c.k]?` <span class="cert">certainty ${esc(g.cert[c.k])}</span>`:'';
+     return head+`<tr><td><span class="cn">${esc(c.n)}</span>${cert}<span class="ch">${esc(c.h)}</span></td><td><div class="pick" role="group" aria-label="${esc(c.n)}">${[1,2,3,4,5].map(n=>`<button data-sc="${esc(id)}" data-k="${c.k}" data-n="${n}" aria-pressed="${m[c.k]===n}">${n}</button>`).join('')}</div></td>${showSug?`<td class="sug">${x?`<b>${esc(x.s)}</b>${esc(x.why||'')}`:'<span class="note">No suggestion</span>'}</td>`:''}</tr>`;}).join('');
+    return `<details class="sc-card" id="scc-${esc(id)}"><summary><span class="code" style="font:700 12px var(--disp);color:var(--teal)">${esc(v.code||'')}</span><h3>${esc(v.name||id)}</h3><span class="cnt">${k} of ${CRIT.length}</span></summary>
+    <div class="sc-body"><details class="cap-m" id="sca-${esc(id)}"><summary><span class="chev" aria-hidden="true"></span>About this capsule: what it is, the evidence and its tests</summary>${capDetail(id,{noScores:!showSug})}</details><p class="note" style="margin:8px 0 8px"><b style="color:var(--amber)">Crux:</b> ${esc(v.crux||'')}</p><div class="scroll"><table class="crit"><thead><tr><th>Criterion</th><th>Your score</th>${showSug?'<th>Claude’s suggestion and why</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>${k?`<div style="margin-top:8px;text-align:right"><button class="btn sm" data-resetone="${esc(id)}">Clear my scores for this capsule</button></div>`:''}</div></details>`;}).join('')}`;
+ } else {
+  if(!submitted()&&!justCompare)body=`<div class="lock"><b style="color:var(--ink)">Score first, then compare.</b> The comparison shows Claude's suggestions and everyone's submitted scores, so it opens once you have submitted yours.<div class="acts" style="margin-top:12px"><button class="btn p sm" data-scstep="score">Go to my scores</button><button class="btn sm" data-justcompare>I'm not scoring: show the comparison</button></div></div>`;
+  else{const nb=g=>Object.values(S.ballots).filter(x=>x.submittedAt&&(g==='all'||x.group===g)).length;
+   body=`<div class="cmp"><div class="wts"><h3>Weights</h3><div class="seg" role="group" aria-label="Preset">${Object.entries(PRESETS).map(([k,p])=>`<button data-preset="${k}">${esc(p.n)}</button>`).join('')}${CONF().agreed?'<button data-preset="agreed">Agreed</button>':''}</div>
+   <div id="wtsBox">${wtsHTML()}</div>
+   ${CONF().agreed?`<p class="note" style="margin:0">Agreed weighting saved on ${esc(fmt(CONF().agreed.at,true))}.</p>`:''}${canWrite?'<button class="btn am sm" data-agree>Save as the agreed weighting</button>':''}</div>
+   <div><div class="vbar"><div class="seg" role="group" aria-label="Scores from"><button data-basis="claude" aria-pressed="${basis==='claude'}">Claude's suggestion</button><button data-basis="limineer" aria-pressed="${basis==='limineer'}">Limineer ${nb('Limineer')}</button><button data-basis="rousselot" aria-pressed="${basis==='rousselot'}">Rousselot ${nb('Rousselot')}</button><button data-basis="all" aria-pressed="${basis==='all'}">Everyone ${nb('all')}</button></div></div>
+   <div class="vbar"><div class="seg" role="group" aria-label="Show"><button data-cmpm="single" aria-pressed="${cmpMode==='single'}">Capsules</button><button data-cmpm="bundles" aria-pressed="${cmpMode==='bundles'}">Bundles</button><button data-cmpm="both" aria-pressed="${cmpMode==='both'}">Both</button></div><span class="note">A bundle takes, per criterion, the strongest member (size, right to win, needs building, opportunity, route to market, fit), the average (testable now, feasibility) or the weakest (clear to start, risk, spend, entry step).</span></div>
+   <div class="rk" id="rankBox">${rankHTML()}</div><p class="note">Score out of 100: the weighted average of the 1 to 5 scores, rescaled. A flag marks criteria where submitted scores differ by 2 or more: talk about those first.</p></div></div>`;}
+ }
+ return `<section class="view" id="v-score" hidden>${head}${body}</section>`;
+}
+
+const RULE={big:'max',win:'max',build:'max',test:'mean',clear:'min',opp:'max',feas:'mean',gtm:'max',risk:'min',fit:'max',spend:'min',step:'min'};
+const RULE_WHY={max:'the strongest member carries the bundle',mean:'the average of the members',min:'the weakest member holds the bundle back'};
+const bundles=()=>Object.values(S.bundles).sort((a,b)=>(a.order??99)-(b.order??99));
+function bcrit(bd,k,b){const v=(bd.members||[]).map(id=>crit(id,k,b)).filter(n=>n!=null);if(!v.length)return null;const r=RULE[k];return r==='max'?Math.max(...v):r==='min'?Math.min(...v):v.reduce((a,c)=>a+c,0)/v.length;}
+function btotal(bd,b){const w=weights();let num=0,den=0;CRIT.forEach(c=>{const v=bcrit(bd,c.k,b),wt=+w[c.k]||0;if(v!=null&&wt>0){num+=wt*v;den+=wt;}});return den?Math.round((num/den-1)/4*100):null;}
+function bundleRow(bd,i,t){const f=n=>n==null?'–':(Math.round(n*10)/10);
+ const offT=(bd.members||[]).filter(id=>S.suggest[id]&&triOf(id)!=='venture');
+ const head=`<tr><th>Criterion</th>${(bd.members||[]).map(id=>`<th>${esc((S.ventures[id]||{}).short||id)}</th>`).join('')}<th>Rule</th><th>Bundle</th></tr>`;
+ const rows=CRIT.map(c=>`<tr><td>${esc(c.n)}</td>${(bd.members||[]).map(id=>`<td class="c">${f(crit(id,c.k,basis))}</td>`).join('')}<td class="c who">${esc(RULE[c.k])}</td><td class="c"><b>${f(bcrit(bd,c.k,basis))}</b></td></tr>`).join('');
+ return `<details class="rkr" id="rkb-${esc(bd._id)}" style="border-left:5px solid var(--amber)"><summary><span class="n">${t==null?'–':i+1}</span><span class="nm"><b><span class="chev" aria-hidden="true"></span>${esc(bd.name)} <span class="flag">bundle</span></b><span>${(bd.members||[]).map(id=>esc((S.ventures[id]||{}).short||id)).join(' + ')}</span></span><span class="bar2" aria-hidden="true"><i style="width:${t??0}%;background:var(--amber)"></i></span><span class="v">${t??'–'}</span></summary>
+ <div class="rk-b"><p class="note" style="margin:0 0 6px"><b style="color:var(--ink)">Why together:</b> ${esc(bd.why||'')}</p>${bd.watch?`<p class="note" style="margin:0 0 6px"><b style="color:var(--amber-d)">Watch out:</b> ${esc(bd.watch)}</p>`:''}${offT.length?`<p class="note" style="margin:0 0 6px;color:var(--amber-d)">${offT.map(id=>esc((S.ventures[id]||{}).short||id)).join(', ')} triaged ${esc(offT.map(id=>TRI[triOf(id)]).join(', ').toLowerCase())}: scored here as a unit anyway.</p>`:''}
+ <div class="scroll"><table class="mx"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${(bd.members||[]).map(id=>`<details class="cap-m" id="rkbm-${esc(bd._id)}-${esc(id)}"><summary><span class="chev" aria-hidden="true"></span>${esc((S.ventures[id]||{}).code||'')} · ${esc((S.ventures[id]||{}).name||id)}</summary>${capDetail(id,{noScores:true})}</details>`).join('')}</div></details>`;}
+function wtsHTML(){const w=weights();let g='';return CRIT.map(c=>{const h=c.g!==g?(g=c.g,`<div class="gh">${esc(c.g)}</div>`):'';return h+`<div class="wt"><label for="w-${c.k}">${esc(c.n)}</label><input type="range" id="w-${c.k}" data-w="${c.k}" min="0" max="3" step="0.5" value="${+w[c.k]||0}"><output>${(+w[c.k]||0).toFixed(1)}</output></div>`;}).join('');}
+function rankHTML(){if(cmpMode!=='single'){const items=[...(cmpMode==='both'?scoredIds().map(id=>({k:'v',id,t:total(id,basis)})):[]),...bundles().map(bd=>({k:'b',bd,t:btotal(bd,basis)}))].sort((a,c)=>(c.t??-1)-(a.t??-1));if(!items.length)return '<div class="empty">No bundles yet.</div>';return items.map((x,i)=>x.k==='b'?bundleRow(x.bd,i,x.t):singleRow(x.id,i)).join('');}
+ const ids=scoredIds(),b=basis;
+ const rows=ids.map(id=>({id,t:total(id,b),hot:CRIT.filter(c=>spreadOf(id,c.k)>=2)})).sort((a,c)=>(c.t??-1)-(a.t??-1));
+ const ballots=Object.entries(S.ballots).filter(([,x])=>x.submittedAt);
+ return rows.map((r,i)=>singleRow(r.id,i)).join('')||'<div class="empty">No ventures to rank: set at least one capsule to Venture in step 1.</div>';}
+function singleRow(id,i){const b=basis,ballots=Object.entries(S.ballots).filter(([,x])=>x.submittedAt);const r={id,t:total(id,b),hot:CRIT.filter(c=>spreadOf(id,c.k)>=2)};{const v=S.ventures[r.id]||{};
+  const mx=CRIT.map(c=>{const sp=spreadOf(r.id,c.k),cl=crit(r.id,c.k,'claude'),li=crit(r.id,c.k,'limineer'),ro=crit(r.id,c.k,'rousselot');
+   const who=ballots.map(([u,x])=>{const n=x.scores&&x.scores[r.id]&&x.scores[r.id][c.k];return typeof n==='number'?`${esc((NAMES[u]||'Someone').split(' ')[0])} ${n}`:'';}).filter(Boolean).join(' · ');
+   const f=n=>n==null?'–':(Math.round(n*10)/10);
+   return `<tr class="${sp>=2?'hot':''}"><td>${esc(c.n)}${who?`<div class="who">${who}</div>`:''}</td><td class="c">${f(cl)}</td><td class="c">${f(li)}</td><td class="c">${f(ro)}</td><td class="c">${sp?sp:'–'}</td><td class="c">${+weights()[c.k]||0}</td></tr>`;}).join('');
+  return `<details class="rkr" id="rk-${esc(r.id)}"><summary><span class="n">${r.t==null?'–':i+1}</span><span class="nm"><b><span class="chev" aria-hidden="true"></span>${esc(v.short||v.name||r.id)}${r.hot.length?`<span class="flag">${r.hot.length} to discuss</span>`:''}</b><span>${esc(v.code||'')}${v.seeded?' · seeded, carries into January':''}</span></span><span class="bar2" aria-hidden="true"><i style="width:${r.t??0}%"></i></span><span class="v">${r.t??'–'}</span></summary>
+  <div class="rk-b" style="padding:0">${capDetail(r.id,{noScores:true})}</div><div class="rk-b"><h4 style="font:600 12.5px var(--disp);margin:0 0 6px">Scores by criterion</h4><div class="scroll"><table class="mx"><thead><tr><th>Criterion</th><th>Claude</th><th>Limineer</th><th>Rousselot</th><th>Spread</th><th>Weight</th></tr></thead><tbody>${mx}</tbody></table></div></div></details>`;}}
+function setRank(){const b=$('#rankBox');if(!b)return;const o=$$('#rankBox details[open][id]').map(d=>d.id);b.innerHTML=rankHTML();o.forEach(i=>{const d=document.getElementById(i);if(d)d.open=true;});}
+function saveDraft(){if(!UID||!db)return;clearTimeout(saveT);saveT=setTimeout(()=>{db.doc('data/users/'+UID+'/scoring').set({scores:myDraft,group:myGroup,at:new Date().toISOString()}).catch(e=>{if(noAccessErr(e))noAccess();else toast('Your draft did not save in this browser.');});},600);}
+async function loadNames(){if(!USER||!USER.profiles)return;const ids=[...new Set([UID,...Object.keys(S.ballots)].filter(Boolean))].filter(i=>!(i in NAMES));if(!ids.length)return;try{const ps=await USER.profiles(ids);let ch=false;ids.forEach(i=>{const n=(ps&&ps[i]&&ps[i].name)||'';NAMES[i]=n||'Someone';ch=true;});if(ch)render();}catch(e){}}
+
+
+/* ---------- shared work ---------- */
+function vWork(){
+ const all=Object.values(S.work),st=all.filter(w=>w.kind==='stream').sort((a,b)=>(a.order??99)-(b.order??99)),fd=all.filter(w=>w.kind==='feed').sort((a,b)=>(a.order??99)-(b.order??99)),lt=all.filter(w=>w.kind==='later').sort((a,b)=>(a.order??99)-(b.order??99));
+ const sp=sprint();
+ const card=w=>{const C=(w.claims||[]).map(id=>S.claims[id]).filter(Boolean);const done=C.filter(c=>c.status==='held'||c.status==='broke').length;
+  const wks=C.filter(c=>c.weeks).map(c=>c.weeks);const span=wks.length?`weeks ${Math.min(...wks.map(x=>x[0]))}–${Math.max(...wks.map(x=>x[1]))}`:'';
+  const serves=(w.serves||[]).filter(id=>S.ventures[id]).map(id=>`<button data-ven="${esc(id)}">${esc(S.ventures[id].short||S.ventures[id].name)}</button>`).join('');
+  return `<article class="wsc" id="ws-${esc(w._id)}"><div class="top"><span class="no">${esc(w.order)}</span><h3>${esc(w.name)}</h3><span class="meta">${C.length?`${done} of ${C.length} tested`:''}${span?` · ${esc(span)}`:''}${w.cost?` · ${esc(w.cost)}`:''}</span></div>
+  <p>${esc(w.what||'')}</p>${w.why?`<p class="note">${esc(w.why)}</p>`:''}<div class="chips">${serves}</div>
+  ${C.length?`<ul class="wsl">${C.map(c=>`<li><span class="vc2">${esc((S.ventures[c.venture]||{}).code||'')}</span><span>${esc(c.name)}</span><span class="st st-${esc(c.status||'untested')}">${esc(CLAIM_ST[c.status]||'To test')}</span></li>`).join('')}</ul>`:''}
+  ${w.extra?`<p class="note"><b style="color:var(--amber-d)">Not yet a written claim:</b> ${esc(w.extra)}</p>`:''}
+  <div class="own">${canWrite?`<label for="own-${esc(w._id)}"><b>Owner</b></label><input id="own-${esc(w._id)}" value="${esc(w.owner||'')}" placeholder="One person for the whole workstream"><button class="btn sm" data-own="${esc(w._id)}">Save</button>`:`<b>Owner</b> ${esc(w.owner||'not named yet')}`}</div></article>`;};
+ return `<section class="view" id="v-work" hidden><header><div class="eyebrow">Shared work across the ventures</div><h1 class="h1">One owner per workstream, not one per venture</h1>
+ <p class="lede">Most sprint 1 tests repeat across the shortlisted capsules. Grouped, they need one claims adviser, one lab programme, one dog dose standard and one buyer list. Claim statuses update from the Ventures tab.</p></header>
+ ${M().workNote?`<div class="fmsg ok" style="margin-bottom:16px">${esc(M().workNote)}</div>`:''}
+ <div class="ws">${st.map(card).join('')||'<div class="empty">No workstreams yet.</div>'}</div>
+ ${fd.length?`<div class="sec"><h2>What Blend House feeds</h2><p class="sub">Outputs of one venture that other ventures build on. Run these first in the shared lab slot.</p><div class="feeds">${fd.map(f=>`<div class="fd"><b>${esc(f.name)}</b><span class="arrow">${esc((S.ventures[f.from]||{}).short||f.from)} → ${(f.to||[]).map(id=>esc((S.ventures[id]||{}).short||id)).join(', ')}</span><span>${esc(f.what||'')}</span></div>`).join('')}</div></div>`:''}
+ ${lt.length?`<div class="sec"><h2>Evidence after sprint 1: cases for the RBB Board</h2><p class="sub">Beyond Limineer's fee, so each comes to the board as a spend case for its venture.</p><ul class="later">${lt.map(l=>`<li><span><b>${esc(l.name)}</b> · ${esc(l.what||'')}</span><span class="c">${esc(l.cost||'')}</span></li>`).join('')}</ul></div>`:''}
+ </section>`;
+}
+
+/* ---------- writes ---------- */
+const busy=new Set();
+const noAccessErr=e=>!!e&&/permission|denied|not[-_ ]?found|unauth|forbidden/i.test(String(e.code||'')+' '+String(e.message||''));
+function noAccess(){if(canWrite){canWrite=false;render();}toast('That change could not be saved in this browser.');}
+async function act(key,fn,ok){if(!db||busy.has(key))return;busy.add(key);try{await fn();toast(ok);}catch(e){if(noAccessErr(e))noAccess();else toast('That did not save. Your browser may be blocking local storage.');}finally{busy.delete(key);}}
+function applyEffect(d){const v=S.ventures[d.venture];if(!v||d.status==='proposed')return null;const u={};
+ if(d.type==='accept'){u.stage='discovery';u.status='active';u.acceptedAt=d.date;}
+ else if(d.type==='continue'){const i=SIDX[v.stage]??0;if(i<STAGES.length-1)u.stage=STAGES[i+1].k;u.status='active';}
+ else if(d.type==='pause')u.status='paused';else if(d.type==='park')u.status='parked';else if(d.type==='kill')u.status='killed';else if(d.type==='core')u.status='core';
+ else if(d.type==='explore'&&v.status==='paused')u.status='active';
+ return Object.keys(u).length?u:null;}
+function openDec(vid){if(!canWrite)return;const f=$('#fDec');f.reset();$('#dDate').value=todayISO();
+ $('#dVen').innerHTML='<option value="">Whole portfolio</option>'+vens().map(v=>`<option value="${esc(v._id)}">${esc(v.name)}</option>`).join('');$('#dVen').value=vid||'';
+ $('#dType').innerHTML=DTYPES.map(d=>`<option value="${d.k}">${esc(d.n)}</option>`).join('');$('#dMsg').hidden=true;syncDec();$('#dlgDec').showModal();}
+function syncDec(){const t=$('#dType').value;$('#dSpendRow').hidden=t!=='spend';$('#dRouteRow').hidden=t!=='route';
+ const v=S.ventures[$('#dVen').value],by=$('#dBy').value,st=$('#dStatus').value,amt=+($('#dAmt').value||0),m=$('#dMsg');let w='';
+ if(st==='confirmed'&&isBoardType(t,v)&&by!=='RBB Board'&&by!=='Darling')w=t==='continue'?'Moving a venture past discovery is decided by the RBB Board. Change "Decided by", or log it as proposed.':'This decision belongs to the RBB Board. Change "Decided by", or log it as proposed for the next board.';
+ else if(st==='confirmed'&&by==='Limineer (proposal)')w='Limineer attends without a vote: log this as proposed.';
+ else if(t==='spend'&&amt>=100)w='Above [EUR 100k]: this spend case also goes to Jeroen and Darling.';
+ else if(t==='kill'&&($('#dWhy').value||'').trim().length<20)w='A clean kill records its reasons: say what the evidence showed.';
+ m.hidden=!w;m.textContent=w;return w;}
+
+document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('summary')&&t.closest('button,select,input,a'))e.preventDefault();
+ const tb=t.closest('[data-tab]');if(tb){go(tb.dataset.tab);return;}
+ const g=t.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go,g.dataset.anchor);return;}
+ const vb=t.closest('[data-ven]');if(vb){vFilter='all';render();go('ventures','ven-'+vb.dataset.ven);return;}
+ const pr=t.closest('[data-period]');if(pr){period=pr.dataset.period==='2027'?'2027':'q4';render();return;}
+ const vf=t.closest('[data-vf]');if(vf){vFilter=vf.dataset.vf;render();return;}
+ const ln=t.closest('[data-lens]');if(ln){mwLens=ln.dataset.lens;mwStatus='new';render();go('watch');return;}
+ const ml=t.closest('[data-mwl]');if(ml){mwLens=ml.dataset.mwl;render();return;}
+ const msb=t.closest('[data-mws]');if(msb){mwStatus=msb.dataset.mws;render();return;}
+
+ const sst=t.closest('[data-scstep]');if(sst){scStep=sst.dataset.scstep;render();return;}
+ const tri=t.closest('[data-tri]');if(tri){const id=tri.dataset.tri,c=tri.dataset.call;act('t'+id,()=>db.doc('triage/'+id).set({call:c,at:todayISO(),by:UID||''}),`Set to ${TRI[c]}`);return;}
+ const scb=t.closest('[data-sc]');if(scb){const id=scb.dataset.sc,k=scb.dataset.k,n=+scb.dataset.n;myDraft[id]={...(myDraft[id]||{})};if(myDraft[id][k]===n)delete myDraft[id][k];else myDraft[id][k]=n;saveDraft();render();return;}
+ const gb=t.closest('[data-grp]');if(gb){myGroup=gb.dataset.grp;saveDraft();render();return;}
+ if(t.closest('[data-resetall]')){if(!resetArm){resetArm=true;render();clearTimeout(resetT);resetT=setTimeout(()=>{resetArm=false;render();},6000);return;}
+  resetArm=false;clearTimeout(resetT);const wasSub=submitted();myDraft={};saveDraft();render();
+  if(wasSub&&db&&UID){act('reset',async()=>{await db.doc('ballots/'+UID).delete();},'Your scores are cleared and your submission withdrawn');}else toast('Your scores are cleared');return;}
+ const ro=t.closest('[data-resetone]');if(ro){delete myDraft[ro.dataset.resetone];saveDraft();render();toast(submitted()?'Cleared for this capsule. Resubmit to update the comparison.':'Cleared for this capsule');return;}
+ if(t.closest('[data-fillsug]')){scoredIds().forEach(id=>{const g=S.suggest[id];myDraft[id]={...(myDraft[id]||{})};CRIT.forEach(c=>{if(myDraft[id][c.k]==null&&g&&g.scores&&g.scores[c.k])myDraft[id][c.k]=g.scores[c.k].s;});});saveDraft();render();toast('Blanks filled with Claude’s suggestions: change any you disagree with');return;}
+ if(t.closest('[data-submit]')){act('sub',async()=>{const sc={};scoredIds().forEach(id=>{if(myDraft[id])sc[id]=myDraft[id];});await db.doc('ballots/'+UID).set({group:myGroup,scores:sc,submittedAt:todayISO(),at:new Date().toISOString()});scStep='compare';},'Scores submitted: the comparison is open');return;}
+ if(t.closest('[data-justcompare]')){justCompare=true;render();return;}
+ const ps=t.closest('[data-plsel]');if(ps&&!ps.disabled){const P=PLAN(),{sel}=planSel();const o={};sel.forEach(i=>o[i]=true);o[ps.dataset.plsel]=ps.checked;planSave({sel:o});return;}
+ const pb2=t.closest('[data-plbun]');if(pb2){const P=PLAN();planSave({bun:{...(P.bun||{}),[pb2.dataset.plbun]:pb2.checked}});return;}
+ const sl=t.closest('[data-slload]');if(sl){const D=S.scoring.shortlist||{};const ids=[];(D.ventures||[]).forEach(v=>{ids.push(v.id);if(sl.dataset.slload==='all')(v.strands||[]).forEach(x=>ids.push(x));});const o={};ids.filter(i=>S.ventures[i]).forEach(i=>o[i]=true);planSave({sel:o,bun:{}});scStep='plan';render();go('score');return;}
+ const pp=t.closest('[data-plpreset]');if(pp){const k=pp.dataset.plpreset;let ids=[];if(k==='ventures')ids=scoredIds();else if(k==='top')ids=scoredIds().map(i=>({i,t:total(i,basis)})).filter(x=>x.t!=null).sort((a,b)=>b.t-a.t).slice(0,5).map(x=>x.i);const o={};ids.forEach(i=>o[i]=true);planSave({sel:o,bun:{}});return;}
+ const pb=t.closest('[data-preset]');if(pb){const k=pb.dataset.preset;W={...(k==='agreed'?CONF().agreed.w:PRESETS[k].w)};$('#wtsBox').innerHTML=wtsHTML();setRank();return;}
+ const cm=t.closest('[data-cmpm]');if(cm){cmpMode=cm.dataset.cmpm;render();return;}
+ const bb=t.closest('[data-basis]');if(bb){basis=bb.dataset.basis;render();return;}
+ if(t.closest('[data-agree]')){act('agree',()=>db.doc('scoring/config').set({...CONF(),agreed:{w:{...weights()},at:todayISO(),by:UID||''}}),'Saved as the agreed weighting');return;}
+ const ow=t.closest('[data-own]');if(ow){const id=ow.dataset.own,v=($('#own-'+CSS.escape(id))||{}).value||'';act('o'+id,()=>db.doc('work/'+id).update({owner:v.trim()}),v.trim()?'Owner saved':'Owner cleared');return;}
+ const nd=t.closest('[data-newdec]');if(nd){openDec(nd.dataset.newdec);return;}
+ if(t.closest('[data-close]')){$('#dlgDec').close();return;}
+ const sr=t.closest('[data-sread]');if(sr){const id=sr.dataset.sread,n=(drafts['s:'+id]||'').trim();act('s'+id,async()=>{await db.doc('signals/'+id).update(n?{status:'read',notes:n,decidedAt:todayISO()}:{status:'read',decidedAt:todayISO()});delete drafts['s:'+id];},'Marked as read');return;}
+ const sf=t.closest('[data-sfollow]');if(sf){const id=sf.dataset.sfollow,n=(drafts['s:'+id]||'').trim();if(!n){toast('Add a note saying what to follow up');return;}act('s'+id,async()=>{await db.doc('signals/'+id).update({status:'follow-up',notes:n,decidedAt:todayISO()});delete drafts['s:'+id];},'Flagged for the venture check-in');return;}
+ const sd=t.closest('[data-sdismiss]');if(sd){const id=sd.dataset.sdismiss,n=(drafts['s:'+id]||'').trim();act('s'+id,async()=>{await db.doc('signals/'+id).update(n?{status:'dismissed',notes:n,decidedAt:todayISO()}:{status:'dismissed',decidedAt:todayISO()});delete drafts['s:'+id];},'Dismissed');return;}
+ const ia=t.closest('[data-ians]');if(ia){const id=ia.dataset.ians,a=ia.dataset.a,i=S.intake[id],why=(drafts['i:'+id]||'').trim();if(!why){toast('Add the reason that goes back with the answer');return;}
+  act('i'+id,async()=>{const d=todayISO();await db.doc('intake/'+id).update({status:'answered',answer:a,reason:why,answeredAt:d});
+   const typ=a==='discovery'?'accept':a==='core'?'core':a==='parked'?'ipark':'notnow';let vid='';
+   if(a==='discovery'){vid='in-'+id;await db.doc('ventures/'+vid).set({code:'New',name:i.short,short:i.short,what:i.idea||'',belief:i.belief,crux:'To write before the first sprint',stage:'discovery',status:'active',screenedAt:d,acceptedAt:d,order:50,ladderNow:0,from:'Intake form, '+i.date,owner:i.owner});}
+   await db.collection('decisions').add({date:d,at:new Date().toISOString(),type:typ,venture:vid||'',subject:vid?'':`Intake: ${i.short}`,by:'Head of RBB',why,status:'confirmed',intake:id,screen:true});
+   delete drafts['i:'+id];},'Answer sent and logged');return;}
+});
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-plcap],[data-plbudget]');if(c){planSave(c.matches('[data-plcap]')?{cap:+c.value||1}:{budget:+c.value||0});}});
+document.addEventListener('input',e=>{const wi=e.target.closest&&e.target.closest('input[data-w]');if(wi){weights()[wi.dataset.w]=+wi.value;const o=wi.parentElement.querySelector('output');if(o)o.textContent=(+wi.value).toFixed(1);setRank();return;}const n=e.target.closest&&e.target.closest('[data-notes]');if(n)drafts[n.dataset.notes]=n.value;if(e.target.closest&&e.target.closest('#fDec'))syncDec();});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-showsug]')){showSug=e.target.checked;e.target.blur();render();return;}const c=e.target.closest&&e.target.closest('select[data-claim]');if(c){const id=c.dataset.claim,v=c.value;act('c'+id,()=>db.doc('claims/'+id).update(v==='held'||v==='broke'?{status:v,testedAt:todayISO()}:{status:v}),'Claim updated');c.blur();return;}
+ if(e.target.closest&&e.target.closest('#fDec'))syncDec();});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pending)render();},60);});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='fDec'){e.preventDefault();const w=syncDec();if(w&&!/Above/.test(w))return;
+  const d={date:$('#dDate').value,at:new Date().toISOString(),type:$('#dType').value,venture:$('#dVen').value,by:$('#dBy').value,why:$('#dWhy').value.trim(),status:$('#dStatus').value};
+  if(d.type==='spend'){d.amount=+($('#dAmt').value||0);d.forWhat=$('#dFor').value.trim();if(d.forWhat)d.why=d.forWhat+'. '+d.why;}
+  if(d.type==='route')d.route=$('#dRoute').value;if(!d.venture)d.subject='Portfolio';if(DT[d.type]&&DT[d.type].screen)d.screen=true;
+  act('dec',async()=>{await db.collection('decisions').add(d);const u=applyEffect(d);if(u)await db.doc('ventures/'+d.venture).update(u);$('#dlgDec').close();},'Added to the decision log');return;}
+ if(e.target.id==='fIn'){e.preventDefault();const f=e.target,tst=f.querySelector('input[name=iTest]:checked');
+  const d={date:todayISO(),short:$('#iShort').value.trim(),shift:$('#iShift').value.trim(),belief:$('#iBelief').value.trim(),idea:$('#iIdea').value.trim(),test:tst?tst.value:'',owner:$('#iOwner').value.trim(),status:'waiting'};
+  act('in',async()=>{await db.collection('intake').add(d);f.reset();},'Form sent: the 30-day clock has started');}
+});
+$('#dlgDec').addEventListener('close',()=>{if(pending)render();});
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(TABS.some(t=>t.id===h)&&h!==current)show(h);});
+
+/* ---------- boot ---------- */
+const setStatus=(on,txt)=>{$('#dot').classList.toggle('on',on);$('#stxt').textContent=txt;};
+let timer;const schedule=()=>{if(!Object.values(ready).every(Boolean))return;clearTimeout(timer);timer=setTimeout(()=>{render();loadNames();},100);};
+(async()=>{
+ const slow=setTimeout(()=>{if(!Object.values(ready).every(Boolean)){$('#views').innerHTML=`<div class="loading"><h2>Still loading</h2><p>Reload the page. If this stays, check that seed.js and store.js are deployed next to index.html.</p></div>`;setStatus(false,'Waiting');}},10000);
+ db=window.claude?await window.claude.use('db'):null;
+ if(!db){clearTimeout(slow);setStatus(false,'Offline');$('#views').innerHTML=`<div class="loading"><h2>The dashboard could not load</h2><p>seed.js and store.js must sit in the same folder as index.html.</p></div>`;return;}
+ try{const u=await window.claude.use('user');USER=u;canWrite=u?(u.can('data.write')!==false):false;if(u){try{UID=await u.id();}catch(e){UID=null;}}}catch(e){canWrite=false;}
+ if(UID){try{const snap=await db.doc('data/users/'+UID+'/scoring').get();if(snap.exists){const d=snap.data();myDraft=JSON.parse(JSON.stringify(d.scores||{}));myGroup=d.group||myGroup;}}catch(e){}}
+ const sub=(coll,key)=>db.collection(coll).onSnapshot(snap=>{
+   if(key==='meta'){S.meta=null;snap.docs.forEach(d=>{if(d.id==='main'&&d.exists)S.meta=d.data();});}
+   else{S[key]={};snap.docs.forEach(d=>{if(d.exists)S[key][d.id]={...d.data(),_id:d.id};});}
+   ready[key]=true;if(Object.values(ready).every(Boolean))clearTimeout(slow);setStatus(true,'Saved in this browser');schedule();
+  },()=>{ready[key]=true;setStatus(false,'Disconnected');schedule();});
+ sub('meta','meta');sub('ventures','ventures');sub('claims','claims');sub('decisions','decisions');sub('intake','intake');sub('signals','signals');sub('watch','watch');sub('scoring','scoring');sub('suggest','suggest');sub('triage','triage');sub('ballots','ballots');sub('work','work');sub('bundles','bundles');
+})();
+}
+</script>
+<script>
+(function(){const S=window.RBB_STORE;if(!S)return;const $=s=>document.querySelector(s);
+ $('#dmName').value=S.name();
+ $('#dmState').textContent=S.changed()?'This browser holds changes made since the snapshot.':'Showing the 11 Dec snapshot, unchanged.';
+ $('#dmNameSave').addEventListener('click',()=>S.setName($('#dmName').value));
+ $('#dmName').addEventListener('keydown',e=>{if(e.key==='Enter')S.setName($('#dmName').value);});
+ $('#dmExport').addEventListener('click',()=>S.exportJSON());
+ $('#dmImport').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!confirm('Replace the data in this browser with the imported file?')){e.target.value='';return;}S.importJSON(f).catch(err=>alert(err.message||'Import failed.'));});
+ let armed=false,t;$('#dmReset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Confirm: discard local changes';clearTimeout(t);t=setTimeout(()=>{armed=false;e.target.textContent='Reset to the 11 Dec snapshot';},5000);return;}S.reset();});
+ document.addEventListener('click',e=>{const m=$('#dataMenu');if(m.open&&!m.contains(e.target))m.open=false;});
+})();
+</script>
+</body>
+</html>
